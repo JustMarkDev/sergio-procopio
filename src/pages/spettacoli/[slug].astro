@@ -7,7 +7,7 @@ import { getImageTitleFromPath } from "../../lib/show-assets";
 import { SITE_URL } from "../../consts";
 import { getCalendarEvents, normalizeTitle } from "../../lib/events";
 import { optimizeGalleryImages } from "../../lib/gallery-images";
-import ShowGallery from "../../components/custom/ShowGallery";
+import ShowGallery from "../../components/custom/ShowGallery.astro";
 import FactStrip from "../../components/custom/FactStrip.astro";
 import InfoSection from "../../components/custom/InfoSection.astro";
 
@@ -31,6 +31,7 @@ const showImages = await optimizeGalleryImages(
         alt: `${show.data.title} - immagine ${index + 1}`,
         title: show.data.title,
         subtitle: getImageTitleFromPath(image.src) || `immagine ${index + 1}`,
+        showId: show.id,
         width: image.width,
         height: image.height,
     })),
@@ -102,7 +103,6 @@ const notes = [
         {
             show.data.image ? (
                 <ShowGallery
-                    client:idle
                     mainImageSrc={optimizedMainImage}
                     mainImageSrcSet={optimizedMainImageSrcSet}
                     mainImageWidth={show.data.image.width}

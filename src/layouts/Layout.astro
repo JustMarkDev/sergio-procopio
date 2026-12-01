@@ -4,10 +4,11 @@ import '@fontsource/jost/400.css';
 import '@fontsource/jost/500.css';
 import jostFont from '@fontsource/jost/files/jost-latin-400-normal.woff2?url';
 import jostLightFont from '@fontsource/jost/files/jost-latin-300-normal.woff2?url';
+import jostMediumFont from '@fontsource/jost/files/jost-latin-500-normal.woff2?url';
 import '../styles/globals.css';
 import SEO from '../components/SEO.astro';
 import Schema from '../components/Schema.astro';
-import Header from '../components/custom/Header';
+import Header from '../components/custom/Header.astro';
 import Footer from '../components/custom/Footer.astro';
 import SpeedInsights from '@vercel/speed-insights/astro';
 import Analytics from '@vercel/analytics/astro';
@@ -18,39 +19,59 @@ interface Props {
 	description?: string;
 	canonicalPath?: string;
 	noindex?: boolean;
+	lang?: string;
+	alternates?: { hreflang: string; href: string }[];
 }
 
-const { title, description, canonicalPath, noindex = false } = Astro.props;
+const {
+	title,
+	description,
+	canonicalPath,
+	noindex = false,
+	lang = 'it',
+	alternates = [],
+} = Astro.props;
 ---
 
 <!doctype html>
-<html lang="it" class="dark scroll-smooth">
+<html lang={lang} class="dark scroll-smooth">
 	<head>
 		<link rel="preload" href={jostFont} as="font" type="font/woff2" crossorigin />
 		<link rel="preload" href={jostLightFont} as="font" type="font/woff2" crossorigin />
-		<SEO title={title} description={description} canonicalPath={canonicalPath} noindex={noindex} />
+		<link rel="preload" href={jostMediumFont} as="font" type="font/woff2" crossorigin />
+		<SEO
+			title={title}
+			description={description}
+			canonicalPath={canonicalPath}
+			noindex={noindex}
+			alternates={alternates}
+		/>
 		<Schema />
 		<ClientRouter />
 	</head>
 	<body>
-		<Header pathname={Astro.url.pathname} client:idle transition:persist />
+		<Header />
 		<main>
 			<slot />
 		</main>
 		<Footer />
 		<script>
-			const reveal = new IntersectionObserver(
-				(entries) =>
-					entries.forEach((entry) => {
-						if (!entry.isIntersecting) return;
-						entry.target.classList.add('in');
-						reveal.unobserve(entry.target);
-					}),
-				{ rootMargin: '0px 0px -12% 0px' },
-			);
-			document.addEventListener('astro:page-load', () =>
-				document.querySelectorAll('.reveal:not(.in)').forEach((el) => reveal.observe(el)),
-			);
+			if (!document.documentElement.dataset.revealBound) {
+				document.documentElement.dataset.revealBound = 'true';
+				const reveal = new IntersectionObserver(
+					(entries) =>
+						entries.forEach((entry) => {
+							if (!entry.isIntersecting) return;
+							entry.target.classList.add('in');
+							reveal.unobserve(entry.target);
+						}),
+					{ rootMargin: '0px 0px -12% 0px' },
+				);
+				document.addEventListener('astro:page-load', () =>
+					document.querySelectorAll('.reveal:not(.in)').forEach((el) => reveal.observe(el)),
+				);
+				document.addEventListener('astro:before-swap', () => reveal.disconnect());
+			}
 		</script>
 		<SpeedInsights />
 		<Analytics />

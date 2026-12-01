@@ -1,0 +1,77 @@
+---
+import Lightbox from "./Lightbox.astro";
+import type { GalleryImage } from "../../lib/lightbox";
+
+interface Props {
+  mainImageSrc: string;
+  mainImageSrcSet?: string;
+  mainImageWidth: number;
+  mainImageHeight: number;
+  mainImageOriginalSrc: string;
+  images: GalleryImage[];
+  alt: string;
+}
+
+const {
+  mainImageSrc,
+  mainImageSrcSet,
+  mainImageWidth,
+  mainImageHeight,
+  mainImageOriginalSrc,
+  images,
+  alt,
+} = Astro.props;
+
+const mainImageIndex = Math.max(
+  images.findIndex((image) => image.originalSrc === mainImageOriginalSrc),
+  0,
+);
+---
+
+<div data-lightbox-scope>
+  {
+    images.length > 0 ? (
+      <button
+        type="button"
+        data-lightbox-open={mainImageIndex}
+        class="group relative block w-full cursor-pointer overflow-hidden bg-secondary"
+        aria-label={`Apri la galleria di ${alt}`}
+      >
+        <img
+          src={mainImageSrc}
+          srcset={mainImageSrcSet}
+          sizes="(min-width: 1024px) 1200px, calc(100vw - 32px)"
+          width={mainImageWidth}
+          height={mainImageHeight}
+          alt=""
+          class="block h-auto w-full transition-all duration-700 group-hover:scale-102 group-hover:opacity-85"
+          loading="eager"
+          fetchpriority="high"
+          decoding="async"
+        />
+        <span class="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/45 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
+          <span class="scale-95 border border-border bg-background/85 px-6 py-3 text-xs font-medium uppercase tracking-[0.18em] text-foreground transition-all duration-300 group-hover:scale-100">
+            Visualizza Galleria ({images.length})
+          </span>
+        </span>
+      </button>
+    ) : (
+      <div class="relative block w-full overflow-hidden bg-secondary">
+        <img
+          src={mainImageSrc}
+          srcset={mainImageSrcSet}
+          sizes="(min-width: 1024px) 1200px, calc(100vw - 32px)"
+          width={mainImageWidth}
+          height={mainImageHeight}
+          alt={alt}
+          class="block h-auto w-full"
+          loading="eager"
+          fetchpriority="high"
+          decoding="async"
+        />
+      </div>
+    )
+  }
+
+  {images.length > 0 && <Lightbox images={images} />}
+</div>

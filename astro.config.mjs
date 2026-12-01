@@ -3,7 +3,6 @@ import { readdirSync, readFileSync } from "node:fs";
 import { basename } from "node:path";
 import { defineConfig } from "astro/config";
 
-import react from "@astrojs/react";
 import tailwindcss from "@tailwindcss/vite";
 import sitemap from "@astrojs/sitemap";
 import vercel from "@astrojs/vercel";
@@ -40,7 +39,7 @@ export default defineConfig({
     },
   }),
   prefetch: { prefetchAll: true, defaultStrategy: "viewport" },
-  integrations: [react(), sitemap({ customPages: publicShowPages })],
+  integrations: [sitemap({ customPages: publicShowPages })],
   vite: {
     plugins: [tailwindcss()],
   },

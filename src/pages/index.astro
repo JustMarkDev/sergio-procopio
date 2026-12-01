@@ -2,7 +2,7 @@
 import Layout from "../layouts/Layout.astro";
 import HeroSection from "../components/custom/HeroSection.astro";
 import Reveal from "../components/custom/Reveal.astro";
-import FeaturedShows from "../components/custom/FeaturedShows";
+import FeaturedShows from "../components/custom/FeaturedShows.astro";
 import ContactCTA from "../components/custom/ContactCTA.astro";
 import EventList from "../components/custom/EventList.astro";
 import { getCollection } from "astro:content";
@@ -57,7 +57,7 @@ const nextEvents = upcomingEvents.slice(0, 4);
 
 <Layout>
     <HeroSection image={{ src: heroImage.src, srcSet: heroImage.srcSet.attribute, width: 1476, height: 984 }} />
-    <FeaturedShows client:visible shows={featuredShows} />
+    <FeaturedShows shows={featuredShows} />
     {nextEvents.length > 0 && (
         <section aria-labelledby="next-dates-title" class="container mx-auto px-4 py-24 md:px-8 lg:px-12 lg:py-36">
             <h2 id="next-dates-title" class="mb-10 text-[clamp(1.25rem,3vw,2.5rem)] uppercase leading-none tracking-[0.02em]">

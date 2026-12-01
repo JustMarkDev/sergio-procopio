@@ -1,0 +1,291 @@
+---
+interface Show {
+  id: string;
+  title: string;
+  category: string;
+  description: string;
+  durata?: string;
+  image?: {
+    src: string;
+    srcSet: string;
+    width: number;
+    height: number;
+  };
+}
+
+interface Props {
+  shows: Show[];
+}
+
+const { shows } = Astro.props;
+// Keeps the markup valid while the real source waits in data-src.
+const BLANK_IMAGE =
+  "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+---
+
+<section
+  id="spettacoli"
+  data-featured-shows
+  class="relative flex min-h-[max(34rem,58vw)] scroll-mt-16 flex-col justify-between gap-10 overflow-hidden py-14 lg:py-20"
+>
+  <div class="absolute inset-0" aria-hidden="true">
+    {
+      shows.map(
+        (show, index) =>
+          show.image && (
+            <img
+              src={index === 0 ? show.image.src : BLANK_IMAGE}
+              srcset={index === 0 ? show.image.srcSet : undefined}
+              data-featured-image
+              data-index={index}
+              data-src={show.image.src}
+              data-srcset={show.image.srcSet}
+              data-active={index === 0 ? "true" : "false"}
+              sizes="100vw"
+              alt=""
+              width={show.image.width}
+              height={show.image.height}
+              loading="lazy"
+              decoding="async"
+              class="featured-image absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-700 data-[active=true]:opacity-100"
+            />
+          ),
+      )
+    }
+  </div>
+  <div
+    class="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,var(--background)_4%,rgb(7_10_17/0.55)_55%,rgb(7_10_17/0.15)),linear-gradient(to_top,var(--background),transparent_24%),linear-gradient(to_bottom,var(--background),transparent_20%)]"
+  >
+  </div>
+
+  <div class="container relative mx-auto px-4 md:px-8 lg:px-12">
+    <h2 class="text-xs font-medium uppercase tracking-[0.24em] text-primary-soft">Gli spettacoli</h2>
+    <ul class="mt-8">
+      {
+        shows.map((show, index) => (
+          <li>
+            <a
+              href={`/spettacoli/${show.id}`}
+              data-featured-link
+              data-index={index}
+              data-active={index === 0 ? "true" : "false"}
+              class="featured-link group relative block py-1.5 text-[clamp(1.35rem,3.8vw,3.5rem)] uppercase leading-[1.05] tracking-[0.01em] text-foreground/40 transition-colors duration-300 before:absolute before:inset-y-2.5 before:left-0 before:w-[3px] before:scale-y-0 before:bg-primary-hover before:transition-transform before:duration-300 data-[active=true]:text-foreground data-[active=true]:before:scale-y-100"
+            >
+              {/* Only transforms move on hover, so nothing reflows. */}
+              <span class="block transition-transform duration-300 group-data-[active=true]:translate-x-5">
+                {show.title}
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    {/* Every description shares one grid cell, so the block is always as tall as the longest. */}
+    <div class="mt-8 grid max-w-[36ch] text-base font-light leading-relaxed text-foreground/85 lg:text-lg">
+      {
+        shows.map((show, index) => (
+          <p
+            data-featured-description
+            data-index={index}
+            data-active={index === 0 ? "true" : "false"}
+            aria-hidden={index !== 0}
+            class="col-start-1 row-start-1 opacity-0 transition-opacity duration-300 data-[active=false]:pointer-events-none data-[active=true]:opacity-100"
+          >
+            {show.description}
+          </p>
+        ))
+      }
+    </div>
+    <a
+      href="/spettacoli"
+      class="mt-4 inline-block border-b border-primary-soft pb-1.5 text-xs font-medium uppercase tracking-[0.18em] text-primary-soft transition-colors hover:border-foreground hover:text-foreground"
+    >
+      Tutti gli spettacoli
+    </a>
+  </div>
+</section>
+
+<script>
+  const AUTOPLAY_MS = 4500;
+
+  type FeaturedSection = HTMLElement & { dataset: { bound?: string } };
+
+  function initFeaturedShows(section: FeaturedSection) {
+    if (section.dataset.bound) return;
+    section.dataset.bound = "true";
+
+    const links = [...section.querySelectorAll<HTMLAnchorElement>("[data-featured-link]")];
+    const descriptions = [
+      ...section.querySelectorAll<HTMLElement>("[data-featured-description]"),
+    ];
+    const imagesByIndex = new Map<number, HTMLImageElement>();
+    for (const image of section.querySelectorAll<HTMLImageElement>("[data-featured-image]")) {
+      imagesByIndex.set(Number(image.dataset.index), image);
+    }
+    if (links.length === 0 || imagesByIndex.size === 0) return;
+
+    const wanted = new Set<number>([0]);
+    const loaded = new Set<number>();
+    let active = 0;
+    let autoplay = false;
+    let inView = false;
+    let timer: number | undefined;
+
+    const setShown = (index: number) => {
+      for (const [i, image] of imagesByIndex) {
+        image.dataset.active = String(i === index);
+      }
+    };
+
+    const markLoaded = (index: number) => {
+      loaded.add(index);
+      if (active === index) setShown(index);
+    };
+
+    const load = (index: number) => {
+      const image = imagesByIndex.get(index);
+      if (!image || wanted.has(index)) return;
+      wanted.add(index);
+      image.addEventListener("load", () => markLoaded(index), { once: true });
+      if (image.dataset.src) image.src = image.dataset.src;
+      if (image.dataset.srcset) image.srcset = image.dataset.srcset;
+      if (image.complete && image.naturalWidth > 0) markLoaded(index);
+    };
+
+    const setActive = (index: number) => {
+      active = index;
+      for (const [i, link] of links.entries()) {
+        link.dataset.active = String(i === index);
+      }
+      for (const [i, description] of descriptions.entries()) {
+        description.dataset.active = String(i === index);
+        description.setAttribute("aria-hidden", String(i !== index));
+      }
+      if (loaded.has(index)) setShown(index);
+    };
+
+    const schedule = () => {
+      window.clearTimeout(timer);
+
+      if (!autoplay || !inView || !section.isConnected) return;
+      const next = (active + 1) % links.length;
+      load(next);
+      load((next + 1) % links.length);
+      timer = window.setTimeout(() => {
+        if (!section.isConnected) return;
+        setActive(next);
+        schedule();
+      }, AUTOPLAY_MS);
+    };
+
+    const select = (index: number) => {
+      load(index);
+      setActive(index);
+      schedule();
+    };
+
+    for (const [index, link] of links.entries()) {
+      link.addEventListener("mouseenter", () => select(index));
+      link.addEventListener("focus", () => select(index));
+    }
+
+    const first = imagesByIndex.get(0);
+    if (first) {
+      first.addEventListener("load", () => markLoaded(0), { once: true });
+      if (first.complete && first.naturalWidth > 0) markLoaded(0);
+    }
+
+    // Hover devices fetch the other photos once the section is near the viewport and the page
+    // is idle, so a hover is instant without downloading the whole set up front.
+    const canHover = window.matchMedia("(hover: hover)").matches;
+    let warmHandle: number | undefined;
+    let warmKind: "idle" | "timeout" | undefined;
+    let warmScheduled = false;
+    let warmObserver: IntersectionObserver | undefined;
+
+    const cancelWarm = () => {
+      if (warmHandle === undefined) return;
+      if (warmKind === "idle" && typeof window.cancelIdleCallback === "function") {
+        window.cancelIdleCallback(warmHandle);
+      } else {
+        window.clearTimeout(warmHandle);
+      }
+      warmHandle = undefined;
+      warmKind = undefined;
+      warmScheduled = false;
+    };
+
+    const warm = () => {
+      warmHandle = undefined;
+      warmKind = undefined;
+      warmScheduled = false;
+      if (!section.isConnected) return;
+      imagesByIndex.forEach((_, index) => load(index));
+    };
+
+    const scheduleWarm = () => {
+      if (warmScheduled || !section.isConnected) return;
+      warmScheduled = true;
+      if (typeof window.requestIdleCallback === "function") {
+        warmKind = "idle";
+        warmHandle = window.requestIdleCallback(warm, { timeout: 3000 });
+      } else {
+        warmKind = "timeout";
+        warmHandle = window.setTimeout(warm, 1500);
+      }
+    };
+
+    if (canHover) {
+      warmObserver = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry.isIntersecting) return;
+          warmObserver?.disconnect();
+          warmObserver = undefined;
+          scheduleWarm();
+        },
+        { rootMargin: "200px 0px" },
+      );
+      warmObserver.observe(section);
+    }
+
+    // Touch screens cannot hover, so the shows rotate on their own while in view.
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    autoplay = window.matchMedia("(hover: none)").matches && !reducedMotion && links.length > 1;
+    let observer: IntersectionObserver | undefined;
+
+    if (autoplay) {
+      observer = new IntersectionObserver(
+        ([entry]) => {
+          inView = entry.isIntersecting;
+          if (inView) schedule();
+          else window.clearTimeout(timer);
+        },
+        { threshold: 0.4 },
+      );
+      observer.observe(section);
+    }
+
+    document.addEventListener(
+      "astro:before-swap",
+      () => {
+        window.clearTimeout(timer);
+        cancelWarm();
+        observer?.disconnect();
+        warmObserver?.disconnect();
+      },
+      { once: true },
+    );
+  }
+
+  const initAll = () => {
+    for (const section of document.querySelectorAll<FeaturedSection>("[data-featured-shows]")) {
+      initFeaturedShows(section);
+    }
+  };
+
+  if (!document.documentElement.dataset.featuredShowsReady) {
+    document.documentElement.dataset.featuredShowsReady = "true";
+    initAll();
+    document.addEventListener("astro:page-load", initAll);
+  }
+</script>

@@ -2,13 +2,21 @@
 import Layout from "../../layouts/Layout.astro";
 import { Image } from "astro:assets";
 import { getEntry, render } from "astro:content";
+import { SITE_URL } from "../../consts";
 
 interface Props {
     canonicalPath?: string;
     heading?: string;
+    headingLang?: "it" | "en";
 }
 
-const { canonicalPath = "/biografia", heading } = Astro.props;
+const { canonicalPath = "/biografia", heading, headingLang } = Astro.props;
+const site = new URL(SITE_URL);
+const alternates = [
+    { hreflang: "it", href: new URL("/biografia", site).toString() },
+    { hreflang: "en", href: new URL("/about", site).toString() },
+    { hreflang: "x-default", href: new URL("/biografia", site).toString() },
+];
 const biografia = await getEntry("pages", "biografia");
 
 if (!biografia) {
@@ -29,6 +37,7 @@ const figures = [
     title={`${pageHeading} | Sergio Procopio`}
     description={biografia.data.description}
     canonicalPath={canonicalPath}
+    alternates={alternates}
 >
     <section class="relative flex min-h-[min(800px,100svh)] items-end overflow-hidden pb-14 lg:pb-20">
         {
@@ -49,7 +58,9 @@ const figures = [
         <div class="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,var(--background)_0%,transparent_46%),linear-gradient(to_bottom,var(--background)_0%,transparent_22%)]"></div>
 
         <div class="container relative mx-auto px-4 md:px-8 lg:px-12">
-            <h1 class="text-[clamp(2.75rem,9vw,8.75rem)] uppercase leading-[0.9]">{pageHeading}</h1>
+            <h1 class="text-[clamp(2.75rem,9vw,8.75rem)] uppercase leading-[0.9]">
+                {headingLang ? <span lang={headingLang}>{pageHeading}</span> : pageHeading}
+            </h1>
             {
                 biografia.data.quote && (
                     <p class="mt-8 max-w-xl border-l-2 border-primary-soft/50 pl-6 text-xl font-light leading-relaxed text-foreground/85 md:text-2xl">

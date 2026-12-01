@@ -1,0 +1,115 @@
+---
+interface Props {
+  id?: string;
+}
+
+const { id = "contact-page-heading" } = Astro.props;
+const words = ["scuola", "parrocchia", "associazione"];
+---
+
+<h1 id={id} class="text-[clamp(1.5rem,3vw,2.9rem)] uppercase leading-[0.98]">
+  <span class="sr-only">
+    Porta l'emozione nella tua scuola, parrocchia o associazione.
+  </span>
+  <span aria-hidden="true">
+    <span class="block">Porta l'emozione</span>
+    <span class="flex items-baseline gap-[0.2em] whitespace-nowrap">
+      nella tua
+      <span
+        class="relative inline-grid overflow-hidden pb-[0.15em] -mb-[0.15em] pr-[0.15em] text-primary-soft"
+        data-rotating-words
+      >
+        <span class="invisible col-start-1 row-start-1">associazione</span>
+        {
+          words.map((word, index) => (
+            <span
+              class="rotating-word col-start-1 row-start-1"
+              data-rotating-word
+              data-active={index === 0 ? "true" : "false"}
+            >
+              {word}
+            </span>
+          ))
+        }
+      </span>
+    </span>
+  </span>
+</h1>
+
+<style>
+  .rotating-word {
+    opacity: 0;
+    transform: translateY(0.55em);
+    transition:
+      opacity 0.3s ease,
+      transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .rotating-word[data-active="true"] {
+    opacity: 1;
+    transform: none;
+  }
+</style>
+
+<script>
+  type RotatingWords = HTMLElement & { dataset: { bound?: string } };
+
+  function initRotatingWords(root: RotatingWords) {
+    if (root.dataset.bound) return;
+    root.dataset.bound = "true";
+
+    const words = [...root.querySelectorAll<HTMLElement>("[data-rotating-word]")];
+    if (words.length < 2) return;
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reducedMotion) return;
+
+    let index = 0;
+    let timer: number | undefined;
+    let inView = false;
+
+    const show = (next: number) => {
+      index = next;
+      for (const [i, word] of words.entries()) {
+        word.dataset.active = String(i === index);
+      }
+    };
+
+    const tick = () => {
+      if (!inView || !root.isConnected) return;
+      show((index + 1) % words.length);
+      timer = window.setTimeout(tick, 3000);
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.isIntersecting;
+        window.clearTimeout(timer);
+        if (inView) timer = window.setTimeout(tick, 1200);
+      },
+      { threshold: 0.6 },
+    );
+
+    observer.observe(root);
+
+    document.addEventListener(
+      "astro:before-swap",
+      () => {
+        window.clearTimeout(timer);
+        observer.disconnect();
+      },
+      { once: true },
+    );
+  }
+
+  const initAll = () => {
+    for (const root of document.querySelectorAll<RotatingWords>("[data-rotating-words]")) {
+      initRotatingWords(root);
+    }
+  };
+
+  if (!document.documentElement.dataset.contactHeadingReady) {
+    document.documentElement.dataset.contactHeadingReady = "true";
+    initAll();
+    document.addEventListener("astro:page-load", initAll);
+  }
+</script>

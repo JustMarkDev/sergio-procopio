@@ -1,0 +1,298 @@
+---
+// "Contatti" lives in the call-to-action button.
+const navLinks = [
+  { name: "Biografia", href: "/biografia" },
+  { name: "Spettacoli", href: "/spettacoli" },
+  { name: "Corso", href: "/corso-di-teatro" },
+  { name: "Calendario", href: "/calendario" },
+  { name: "Galleria", href: "/galleria" },
+];
+
+const pathname = Astro.url.pathname;
+const isActive = (href: string) =>
+  href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+---
+
+<header
+  lang="it"
+  class="site-header fixed inset-x-0 top-0 z-50"
+  data-site-header
+  data-scrolled="false"
+  transition:persist
+>
+  <!-- Over the hero: a tall fade, so no edge shows. After scrolling: a solid bar with one hairline. -->
+  <div
+    aria-hidden="true"
+    class="header-fade pointer-events-none absolute inset-x-0 top-0 h-28 bg-linear-to-b from-background/80 via-background/30 to-transparent"
+  >
+  </div>
+  <div
+    aria-hidden="true"
+    class="header-glass pointer-events-none absolute inset-0 border-b border-border bg-background/85 opacity-0 backdrop-blur-xl"
+  >
+  </div>
+  <div class="container relative mx-auto px-4 md:px-8 lg:px-12">
+    <div class="flex h-[68px] items-center gap-6">
+      <a
+        href="/"
+        class="mr-auto inline-flex min-h-11 items-center whitespace-nowrap text-[11px] font-medium uppercase tracking-[0.2em] text-foreground transition-opacity duration-200 hover:opacity-80"
+      >
+        Sergio Procopio
+      </a>
+
+      <nav class="hidden lg:block" aria-label="Navigazione principale">
+        <ul class="flex items-center gap-7">
+          {
+            navLinks.map((link) => (
+              <li>
+                <a
+                  href={link.href}
+                  data-nav-link={link.href}
+                  aria-current={isActive(link.href) ? "page" : undefined}
+                  class={`inline-flex min-h-11 items-center whitespace-nowrap text-[11px] font-medium uppercase tracking-[0.14em] transition-colors duration-200 hover:text-foreground ${
+                    isActive(link.href) ? "text-primary-soft" : "text-foreground/65"
+                  }`}
+                >
+                  {link.name}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <a
+        href="/contatti"
+        class="hidden min-h-10 shrink-0 items-center whitespace-nowrap bg-primary px-5 text-[11px] font-medium uppercase tracking-[0.16em] text-primary-foreground transition-[background-color,scale] duration-200 hover:bg-primary-hover active:scale-[0.98] lg:inline-flex"
+      >
+        Richiedi una data
+      </a>
+
+      <button
+        id="navigation-toggle"
+        type="button"
+        class="grid size-11 place-items-center text-foreground transition-colors duration-150 hover:text-primary-soft lg:hidden"
+        aria-label="Apri menu"
+        aria-expanded="false"
+        aria-controls="mobile-navigation"
+        data-navigation-toggle
+      >
+        <svg
+          class="icon-menu size-[23px]"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+        <svg
+          class="icon-close hidden size-[23px]"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path d="M18 6 6 18M6 6l12 12"></path>
+        </svg>
+      </button>
+    </div>
+
+    <div
+      id="mobile-navigation"
+      class="mobile-nav lg:hidden"
+      data-open="false"
+      aria-hidden="true"
+      inert
+    >
+      <nav aria-label="Menu mobile" class="mobile-nav-panel max-h-[calc(100dvh-68px)] overflow-y-auto">
+        <ul class="pb-5 pt-1">
+          {
+            navLinks.map((link) => (
+              <li>
+                <a
+                  href={link.href}
+                  data-nav-link={link.href}
+                  data-nav-mobile
+                  aria-current={isActive(link.href) ? "page" : undefined}
+                  class={`flex min-h-12 items-center border-t border-border text-sm font-medium uppercase tracking-[0.14em] transition-colors duration-200 hover:text-foreground ${
+                    isActive(link.href) ? "text-primary-soft" : "text-foreground/80"
+                  }`}
+                >
+                  {link.name}
+                </a>
+              </li>
+            ))
+          }
+          <li class="pt-3">
+            <a
+              href="/contatti"
+              class="flex min-h-12 items-center justify-center bg-primary px-4 text-xs font-medium uppercase tracking-[0.16em] text-primary-foreground transition-[background-color,scale] duration-200 hover:bg-primary-hover active:scale-[0.98]"
+            >
+              Richiedi una data
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    transition:
+      transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .site-header[data-hidden="true"] {
+    transform: translateY(-120%);
+    opacity: 0;
+  }
+  .header-fade {
+    transition: opacity 0.3s;
+  }
+  .header-glass {
+    transition: opacity 0.3s;
+  }
+  .site-header[data-scrolled="true"] .header-fade,
+  .site-header[data-menu-open="true"] .header-fade {
+    opacity: 0;
+  }
+  .site-header[data-scrolled="true"] .header-glass,
+  .site-header[data-menu-open="true"] .header-glass {
+    opacity: 1;
+  }
+  .mobile-nav {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .mobile-nav[data-open="true"] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+  .mobile-nav > .mobile-nav-panel {
+    min-height: 0;
+  }
+  [data-navigation-toggle][aria-expanded="true"] .icon-menu {
+    display: none;
+  }
+  [data-navigation-toggle][aria-expanded="true"] .icon-close {
+    display: block;
+  }
+</style>
+
+<script>
+  type SiteHeader = HTMLElement & { dataset: { bound?: string; hidden?: string } };
+
+  const activeFor = (pathname: string, href: string) =>
+    href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+
+  function initHeader(header: SiteHeader) {
+    if (header.dataset.bound) return;
+    header.dataset.bound = "true";
+
+    const toggle = header.querySelector<HTMLButtonElement>("[data-navigation-toggle]");
+    const menu = header.querySelector<HTMLElement>("#mobile-navigation");
+    if (!toggle || !menu) return;
+
+    const links = [...header.querySelectorAll<HTMLAnchorElement>("[data-nav-link]")];
+    let menuOpen = false;
+    let scrollQueued = false;
+
+    const setMenu = (open: boolean) => {
+      menuOpen = open;
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.setAttribute("aria-label", open ? "Chiudi menu" : "Apri menu");
+      menu.dataset.open = String(open);
+      menu.toggleAttribute("inert", !open);
+      menu.setAttribute("aria-hidden", String(!open));
+      header.dataset.menuOpen = String(open);
+    };
+
+    const setActive = (pathname: string) => {
+      for (const link of links) {
+        const active = activeFor(pathname, link.dataset.navLink ?? "");
+        if (active) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+        link.classList.toggle("text-primary-soft", active);
+        if (link.hasAttribute("data-nav-mobile")) {
+          link.classList.toggle("text-foreground/80", !active);
+        } else {
+          link.classList.toggle("text-foreground/65", !active);
+        }
+      }
+    };
+
+    const updateScroll = () => {
+      scrollQueued = false;
+      header.dataset.scrolled = String(window.scrollY > 20);
+    };
+
+    toggle.addEventListener("click", () => setMenu(!menuOpen));
+
+    for (const link of menu.querySelectorAll<HTMLAnchorElement>("a")) {
+      link.addEventListener("click", () => setMenu(false));
+    }
+
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (scrollQueued) return;
+        scrollQueued = true;
+        requestAnimationFrame(updateScroll);
+      },
+      { passive: true },
+    );
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || !menuOpen) return;
+      setMenu(false);
+      toggle.focus();
+    });
+
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    desktop.addEventListener("change", () => {
+      if (desktop.matches) setMenu(false);
+    });
+
+    window.addEventListener("gallery-lightbox-change", (event) => {
+      const { isOpen } = (event as CustomEvent<{ isOpen: boolean }>).detail;
+      header.dataset.hidden = String(isOpen);
+      header.toggleAttribute("inert", isOpen);
+      header.setAttribute("aria-hidden", String(isOpen));
+      if (isOpen) setMenu(false);
+    });
+
+    document.addEventListener("astro:page-load", () => {
+      header.dataset.hidden = "false";
+      header.removeAttribute("inert");
+      header.setAttribute("aria-hidden", "false");
+      setMenu(false);
+      setActive(window.location.pathname);
+      updateScroll();
+    });
+
+    setActive(window.location.pathname);
+    updateScroll();
+  }
+
+  const initAll = () => {
+    for (const header of document.querySelectorAll<SiteHeader>("[data-site-header]")) {
+      initHeader(header);
+    }
+  };
+
+  if (!document.documentElement.dataset.siteHeaderReady) {
+    document.documentElement.dataset.siteHeaderReady = "true";
+    initAll();
+    document.addEventListener("astro:page-load", initAll);
+  }
+</script>

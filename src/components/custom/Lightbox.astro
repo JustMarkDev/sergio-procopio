@@ -1,0 +1,201 @@
+---
+import type { LightboxImage } from "../../lib/lightbox";
+
+interface Props {
+  images: LightboxImage[];
+}
+
+const { images } = Astro.props;
+const imageData = JSON.stringify(
+  images.map(({ src, thumbSrc, alt, title, subtitle, width, height }) => ({
+    src,
+    thumbSrc,
+    alt,
+    title,
+    subtitle,
+    width,
+    height,
+  })),
+).replace(/</g, "\\u003c");
+---
+
+<script type="application/json" data-lightbox-images set:html={imageData} />
+
+<dialog
+  data-lightbox
+  data-single={images.length < 2 ? "true" : undefined}
+  class="lightbox m-0 h-dvh max-h-none w-screen max-w-none overscroll-contain border-0 bg-background/95 p-0 text-foreground backdrop-blur-xl"
+  aria-label="Galleria immagini"
+>
+  <div class="flex h-full min-h-0 flex-col">
+    <header
+      class="relative z-10 grid shrink-0 grid-cols-[4rem_minmax(0,1fr)_4rem] items-start gap-2 px-4 pb-2 pt-3 md:grid-cols-[6rem_minmax(0,1fr)_6rem] md:px-8 md:pt-5"
+    >
+      <p
+        data-lightbox-counter
+        class="pt-2 text-left text-[11px] font-medium uppercase tracking-[0.18em] text-foreground/65 tabular-nums md:text-xs"
+      >
+        1 / {images.length}
+      </p>
+      <div class="min-w-0 text-center">
+        <h2
+          data-lightbox-title
+          class="truncate text-lg uppercase tracking-[0.04em] text-foreground sm:text-2xl md:text-4xl"
+        >
+        </h2>
+        <p
+          data-lightbox-subtitle
+          class="mt-1 truncate text-[10px] font-medium uppercase tracking-[0.18em] text-primary-soft md:mt-2 md:text-sm"
+        >
+        </p>
+      </div>
+      <button
+        type="button"
+        data-lightbox-close
+        class="grid size-11 justify-self-end place-items-center border border-border bg-background/60 text-foreground backdrop-blur-md transition-[background-color,border-color,scale] duration-300 hover:border-primary-soft/60 hover:bg-primary/30 active:scale-[0.96]"
+        aria-label="Chiudi galleria"
+      >
+        <svg
+          class="size-5"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path d="M18 6 6 18M6 6l12 12"></path>
+        </svg>
+      </button>
+    </header>
+
+    <p data-lightbox-status class="sr-only" aria-live="polite" aria-atomic="true"></p>
+
+    <div
+      data-lightbox-stage
+      class="relative flex min-h-0 flex-1 items-center justify-center px-14 py-2 md:px-24"
+    >
+      <button
+        type="button"
+        data-lightbox-prev
+        class="absolute left-2 z-20 grid size-12 place-items-center border border-border bg-background/60 text-foreground backdrop-blur-md transition-[background-color,border-color,scale] duration-300 hover:border-primary-soft/60 hover:bg-primary/30 active:scale-[0.96] md:left-8"
+        aria-label="Immagine precedente"
+      >
+        <svg
+          class="size-5"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m15 18-6-6 6-6"></path>
+        </svg>
+      </button>
+
+      <div
+        data-lightbox-image-wrap
+        data-loaded="false"
+        class="relative flex h-full w-full items-center justify-center"
+      >
+        <img
+          data-lightbox-skeleton
+          src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'/%3E"
+          alt=""
+          aria-hidden="true"
+          class="skeleton absolute inset-0 m-auto max-h-full max-w-full border border-border select-none"
+        />
+        <img
+          data-lightbox-image
+          alt=""
+          class="max-h-full max-w-full border border-border object-contain select-none"
+        />
+      </div>
+
+      <button
+        type="button"
+        data-lightbox-next
+        class="absolute right-2 z-20 grid size-12 place-items-center border border-border bg-background/60 text-foreground backdrop-blur-md transition-[background-color,border-color,scale] duration-300 hover:border-primary-soft/60 hover:bg-primary/30 active:scale-[0.96] md:right-8"
+        aria-label="Immagine successiva"
+      >
+        <svg
+          class="size-5"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m9 18 6-6-6-6"></path>
+        </svg>
+      </button>
+    </div>
+
+    <footer class="shrink-0 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-1">
+      <p
+        class="mb-1 hidden text-center text-[10px] uppercase tracking-[0.18em] text-muted-foreground md:block"
+      >
+        ← → cambia · Esc chiudi
+      </p>
+      <div
+        data-lightbox-thumbs
+        role="group"
+        aria-label="Scegli immagine"
+        class="lightbox-thumbs mx-auto flex w-fit max-w-full items-center gap-2 overflow-x-auto px-3 py-2 md:max-w-5xl md:gap-3"
+      >
+      </div>
+    </footer>
+  </div>
+</dialog>
+
+<style>
+  .lightbox {
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+  .lightbox.is-open {
+    opacity: 1;
+  }
+  .lightbox::backdrop {
+    background: transparent;
+  }
+  [data-lightbox-image-wrap] [data-lightbox-image] {
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  [data-lightbox-image-wrap] [data-lightbox-skeleton] {
+    transition: opacity 0.3s ease;
+  }
+  [data-lightbox-image-wrap][data-loaded="true"] [data-lightbox-image] {
+    opacity: 1;
+  }
+  [data-lightbox-image-wrap][data-loaded="true"] [data-lightbox-skeleton] {
+    opacity: 0;
+  }
+  .lightbox-thumbs {
+    scrollbar-width: none;
+  }
+  .lightbox-thumbs::-webkit-scrollbar {
+    display: none;
+  }
+  [data-lightbox][data-single="true"] [data-lightbox-prev],
+  [data-lightbox][data-single="true"] [data-lightbox-next],
+  [data-lightbox][data-single="true"] [data-lightbox-counter],
+  [data-lightbox][data-single="true"] footer {
+    display: none;
+  }
+</style>
+
+<script>
+  import { initLightboxes } from "../../lib/lightbox";
+
+  if (!document.documentElement.dataset.lightboxReady) {
+    document.documentElement.dataset.lightboxReady = "true";
+    initLightboxes();
+    document.addEventListener("astro:page-load", initLightboxes);
+  }
+</script>
