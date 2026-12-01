@@ -7,6 +7,7 @@ interface Props {
   image?: string;
   canonicalPath?: string;
   noindex?: boolean;
+  alternates?: { hreflang: string; href: string }[];
 }
 
 const {
@@ -15,6 +16,7 @@ const {
   image = '/og-image.jpg',
   canonicalPath = Astro.routePattern,
   noindex = false,
+  alternates = [],
 } = Astro.props;
 
 const site = new URL(SITE_URL);
@@ -36,6 +38,7 @@ const imageURL = new URL(image, site);
 
 <!-- Canonical URL -->
 {!noindex && <link rel="canonical" href={canonicalURL} />}
+{!noindex && alternates.map((alternate) => <link rel="alternate" hreflang={alternate.hreflang} href={alternate.href} />)}
 
 <!-- Primary Meta Tags -->
 <title>{title}</title>

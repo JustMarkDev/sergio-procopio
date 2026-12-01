@@ -2,16 +2,16 @@
 
 Repository del sito ufficiale di Sergio Procopio, attore, clown e performer. Il sito presenta biografia, spettacoli, galleria, calendario eventi e modulo contatti.
 
-Il progetto è costruito con Astro 7, React islands, Tailwind CSS 4 e content collections Markdown.
+Il progetto è costruito con Astro 7, TypeScript vanilla per le interazioni, Tailwind CSS 4 e content collections Markdown. Non c'è un framework UI idratato: le pagine sono renderizzate sul server e header, spettacoli in evidenza, galleria e modulo contatti ricevono enhancement lato client.
 
 ## Stack
 
 | Area           | Tecnologia                                     |
 | :------------- | :--------------------------------------------- |
 | Framework      | Astro 7                                        |
-| UI interattiva | React 19                                       |
+| UI interattiva | TypeScript vanilla (client-side enhancements)  |
 | Styling        | Tailwind CSS 4 tramite `@tailwindcss/vite`     |
-| Animazioni     | Framer Motion                                  |
+| Animazioni     | CSS transitions e keyframes                    |
 | Contenuti      | Astro Content Collections                      |
 | Email contatti | Astro Actions + Resend                         |
 | Deploy         | Vercel con sitemap, Analytics e Speed Insights |
@@ -56,7 +56,7 @@ RESEND_API_KEY=...
 |-- src/
 |   |-- actions/             # Server actions, incluso invio contatti con Resend
 |   |-- assets/              # Immagini ottimizzate da Astro
-|   |-- components/          # Componenti Astro e React condivisi
+|   |-- components/          # Componenti Astro e moduli client
 |   |   `-- custom/          # Componenti specifici del sito
 |   |-- content/             # Contenuti Markdown validati da schema
 |   |   |-- corso/           # Scheda del corso di teatro
@@ -142,7 +142,7 @@ I contenuti editoriali vivono in `src/content/pages/`. La pagina biografia usa `
 
 ## Contatti Email
 
-Il modulo in `src/components/custom/ContactForm.tsx` invia i dati tramite `actions.sendContactEmail` in `src/actions/index.ts`.
+Il modulo in `src/components/custom/ContactForm.astro` invia i dati tramite `actions.sendContactEmail` in `src/actions/index.ts`.
 
 - La validazione server-side è gestita con Zod.
 - L'invio email usa Resend.

@@ -1,0 +1,232 @@
+---
+import {
+  CONTACT_EMAIL_MAX_LENGTH,
+  CONTACT_MESSAGE_MAX_LENGTH,
+  CONTACT_NAME_MAX_LENGTH,
+  CONTACT_SUBJECT_MAX_LENGTH,
+} from "../../actions/contact-limits";
+
+const inputClassName =
+  "block h-12 w-full border border-foreground/30 bg-secondary px-4 text-base text-foreground placeholder:text-muted-foreground transition-colors outline-none focus:border-primary-soft focus-visible:ring-2 focus-visible:ring-primary-soft";
+---
+
+<section
+  data-contact-form
+  data-state="form"
+  aria-labelledby="contact-form-title"
+  class="relative flex h-full flex-col border border-border bg-secondary/40 p-6 xl:p-8"
+>
+  <div data-contact-form-view class="flex flex-1 flex-col">
+    <h2 id="contact-form-title" class="mb-5 text-2xl uppercase leading-none tracking-[0.02em]">
+      Scrivimi del tuo evento
+    </h2>
+    <form class="flex flex-1 flex-col gap-5">
+      <div class="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
+        <label for="website">Non compilare questo campo</label>
+        <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+      </div>
+
+      <p
+        data-contact-error
+        role="alert"
+        tabindex="-1"
+        hidden
+        class="border border-red-400/40 bg-red-950/40 p-3 text-sm text-red-200 focus-visible:outline-2 focus-visible:outline-primary-soft"
+      >
+      </p>
+
+      <div class="flex flex-col gap-5">
+        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-4">
+          <div class="space-y-2">
+            <label for="nome" class="block text-sm font-medium text-foreground/90">Nome</label>
+            <input
+              data-contact-name
+              id="nome"
+              name="nome"
+              autocomplete="name"
+              required
+              maxlength={CONTACT_NAME_MAX_LENGTH}
+              placeholder="Mario Rossi"
+              class={inputClassName}
+            />
+          </div>
+          <div class="space-y-2">
+            <label for="email" class="block text-sm font-medium text-foreground/90">Email</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              required
+              maxlength={CONTACT_EMAIL_MAX_LENGTH}
+              placeholder="mario@email.it"
+              class={inputClassName}
+            />
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <label for="oggetto" class="block text-sm font-medium text-foreground/90">
+            Oggetto <span class="font-normal text-muted-foreground">(facoltativo)</span>
+          </label>
+          <input
+            id="oggetto"
+            name="oggetto"
+            maxlength={CONTACT_SUBJECT_MAX_LENGTH}
+            placeholder="Uno spettacolo per la nostra scuola"
+            class={inputClassName}
+          />
+        </div>
+      </div>
+
+      <div class="flex flex-1 flex-col gap-2">
+        <label for="messaggio" class="block text-sm font-medium text-foreground/90">
+          Messaggio
+        </label>
+        <textarea
+          id="messaggio"
+          name="messaggio"
+          required
+          maxlength={CONTACT_MESSAGE_MAX_LENGTH}
+          placeholder="Ciao Sergio, vorremmo organizzare uno spettacolo a... nel mese di... Il pubblico sarà composto da..."
+          class={`${inputClassName} min-h-32 flex-1 resize-none py-3`}
+        ></textarea>
+      </div>
+
+      <button
+        type="submit"
+        data-contact-submit
+        class="flex min-h-12 w-full items-center justify-center whitespace-nowrap bg-primary px-6 text-xs font-medium uppercase tracking-[0.18em] text-primary-foreground transition-[background-color,transform] hover:bg-primary-hover active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-soft disabled:cursor-wait disabled:opacity-70"
+      >
+        <span role="status" aria-live="polite" data-contact-submit-label>Invia messaggio</span>
+      </button>
+    </form>
+  </div>
+
+  <div data-contact-success class="my-auto space-y-5 py-8">
+    <h2
+      id="contact-success-title"
+      data-contact-success-heading
+      tabindex="-1"
+      class="text-2xl uppercase leading-none tracking-[0.02em] focus-visible:outline-2 focus-visible:outline-primary-soft"
+    >
+      Messaggio inviato
+    </h2>
+    <p class="font-light text-foreground/85" role="status">
+      Grazie per avermi scritto. Ti risponderò all'indirizzo email che hai indicato.
+    </p>
+    <button
+      type="button"
+      data-contact-reset
+      class="min-h-11 border border-foreground/40 px-5 text-xs font-medium uppercase tracking-[0.16em] transition-colors hover:border-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-soft"
+    >
+      Invia un altro messaggio
+    </button>
+  </div>
+</section>
+
+<style>
+  [data-contact-form] [data-contact-success] {
+    display: none;
+  }
+  [data-contact-form][data-state="success"] [data-contact-form-view] {
+    display: none;
+  }
+  [data-contact-form][data-state="success"] [data-contact-success] {
+    display: block;
+  }
+</style>
+
+<script>
+  import { actions, isInputError } from "astro:actions";
+
+  type ContactRoot = HTMLElement & { dataset: { bound?: string; state?: string } };
+
+  function initContactForm(root: ContactRoot) {
+    if (root.dataset.bound) return;
+    root.dataset.bound = "true";
+
+    const form = root.querySelector<HTMLFormElement>("form");
+    const errorBox = root.querySelector<HTMLParagraphElement>("[data-contact-error]");
+    const submit = root.querySelector<HTMLButtonElement>("[data-contact-submit]");
+    const submitLabel = root.querySelector<HTMLElement>("[data-contact-submit-label]");
+    const nameInput = root.querySelector<HTMLInputElement>("[data-contact-name]");
+    const successHeading = root.querySelector<HTMLElement>("[data-contact-success-heading]");
+    const reset = root.querySelector<HTMLButtonElement>("[data-contact-reset]");
+    if (!form || !errorBox || !submit || !submitLabel || !nameInput || !successHeading) {
+      return;
+    }
+
+    let pending = false;
+
+    const showError = (message: string) => {
+      errorBox.textContent = message;
+      errorBox.hidden = false;
+      errorBox.focus();
+    };
+
+    const setPending = (value: boolean) => {
+      pending = value;
+      submit.disabled = value;
+      form.setAttribute("aria-busy", String(value));
+      submitLabel.textContent = value ? "Invio in corso..." : "Invia messaggio";
+    };
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (pending) return;
+
+      errorBox.hidden = true;
+      setPending(true);
+
+      try {
+        const { error } = await actions.sendContactEmail(new FormData(form));
+        if (error) {
+          if (isInputError(error)) {
+            // An input error's own message is a JSON dump; show the schema's field message instead.
+            const message = Object.values(error.fields).flat()[0] as string | undefined;
+            showError(message || "Controlla i campi e riprova.");
+            return;
+          }
+          if (error.code === "TOO_MANY_REQUESTS") {
+            showError(error.message || "Troppi invii ravvicinati. Riprova tra qualche minuto.");
+            return;
+          }
+          console.error(error);
+          showError("Errore durante l'invio. Riprova.");
+          return;
+        }
+        form.reset();
+        root.dataset.state = "success";
+        root.setAttribute("aria-labelledby", "contact-success-title");
+        successHeading.focus();
+      } catch (error) {
+        console.error(error);
+        showError(
+          "Invio non riuscito. Controlla la connessione e riprova, oppure contattami per telefono o email.",
+        );
+      } finally {
+        setPending(false);
+      }
+    });
+
+    reset?.addEventListener("click", () => {
+      errorBox.hidden = true;
+      root.dataset.state = "form";
+      root.setAttribute("aria-labelledby", "contact-form-title");
+      nameInput.focus();
+    });
+  }
+
+  const initAll = () => {
+    for (const root of document.querySelectorAll<ContactRoot>("[data-contact-form]")) {
+      initContactForm(root);
+    }
+  };
+
+  if (!document.documentElement.dataset.contactFormReady) {
+    document.documentElement.dataset.contactFormReady = "true";
+    initAll();
+    document.addEventListener("astro:page-load", initAll);
+  }
+</script>

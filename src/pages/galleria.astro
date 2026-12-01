@@ -1,7 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import { getCollection } from "astro:content";
-import GalleryView from "../components/custom/GalleryView";
+import GalleryView from "../components/custom/GalleryView.astro";
 import { getImageTitleFromPath } from "../lib/show-assets";
 import { optimizeGalleryImages } from "../lib/gallery-images";
 
@@ -38,7 +38,7 @@ const galleryImages = await optimizeGalleryImages(galleryImagesFromShows);
 
         {
             galleryImages.length > 0 ? (
-                <GalleryView client:visible images={galleryImages} />
+                <GalleryView images={galleryImages} />
             ) : (
                 <p class="border-y border-border py-12 font-light text-muted-foreground">
                     La galleria è momentaneamente vuota.

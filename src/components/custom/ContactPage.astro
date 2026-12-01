@@ -1,8 +1,9 @@
 ---
 import Layout from "../../layouts/Layout.astro";
-import ContactForm from "./ContactForm";
-import ContactHeading from "./ContactHeading";
+import ContactForm from "./ContactForm.astro";
+import ContactHeading from "./ContactHeading.astro";
 import { CONTACT_NAP, CONTACT_STEPS } from "../../lib/contact-trust";
+import { SITE_URL } from "../../consts";
 
 interface Props {
     locale: "it" | "en";
@@ -21,9 +22,21 @@ const description = isEnglish
     : "Contatta Sergio Procopio per spettacoli, laboratori e incontri formativi. Racconta il tuo evento o chiama per parlare della prossima data.";
 const stepsTitle = isEnglish ? "How we organise" : "Come ci organizziamo";
 const steps = CONTACT_STEPS[locale];
+const site = new URL(SITE_URL);
+const alternates = [
+    { hreflang: "it", href: new URL(CONTACT_NAP.contactPath, site).toString() },
+    { hreflang: "en", href: new URL(CONTACT_NAP.contactAliasPath, site).toString() },
+    { hreflang: "x-default", href: new URL(CONTACT_NAP.contactPath, site).toString() },
+];
 ---
 
-<Layout title={title} description={description} canonicalPath={canonicalPath}>
+<Layout
+    title={title}
+    description={description}
+    canonicalPath={canonicalPath}
+    lang={isEnglish ? "en" : "it"}
+    alternates={alternates}
+>
     <div
         class="container mx-auto grid grid-cols-1 gap-12 px-4 pb-24 pt-36 md:px-8 lg:min-h-svh lg:grid-cols-[0.85fr_1.15fr] lg:content-center lg:gap-x-12 lg:px-12 lg:pb-6 lg:pt-28"
     >
@@ -38,9 +51,7 @@ const steps = CONTACT_STEPS[locale];
                             Contact Sergio Procopio
                         </h1>
                     ) : (
-                        <div id="contact-page-heading">
-                            <ContactHeading client:load />
-                        </div>
+                        <ContactHeading />
                     )
                 }
                 <p class="mt-4 max-w-lg text-base font-light leading-relaxed text-foreground/85">
@@ -99,8 +110,8 @@ const steps = CONTACT_STEPS[locale];
             </section>
         </div>
 
-        <div class="min-w-0 lg:[&>astro-island]:h-full">
-            <ContactForm client:load />
+        <div class="min-w-0" lang={isEnglish ? "it" : undefined}>
+            <ContactForm />
         </div>
     </div>
 </Layout>
