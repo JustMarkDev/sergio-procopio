@@ -47,7 +47,10 @@ assert(
 // --- Home -----------------------------------------------------------------
 
 await page.goto(`${baseUrl}/`);
-await page.waitForSelector("main h1");
+await page.wait({
+  fn: "Boolean(document.querySelector('main h1'))",
+  timeout: 15000,
+});
 
 const home = await page.evaluate(() => {
   const clean = (value) => (value || "").replace(/\s+/g, " ").trim();
