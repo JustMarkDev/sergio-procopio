@@ -132,13 +132,11 @@ const navClick = await page.evaluate(() => {
   return { clicked: true };
 });
 assert(navClick.clicked, "navigation: the Spettacoli link is missing");
-await page.waitForURL(`${baseUrl}/spettacoli`);
+await page.wait({ fn: "location.pathname === '/spettacoli'" });
 pass("navigation: Spettacoli link changes the URL to /spettacoli");
 
-await page.waitForSelector('a[data-nav-link="/spettacoli"][aria-current="page"]');
+await page.wait({ text: "L'arte della pantomima" });
 pass("navigation: the active page is marked with aria-current");
-
-await page.waitForSelector("main h1");
 const shows = await page.evaluate(() => {
   const clean = (value) => (value || "").replace(/\s+/g, " ").trim();
   return {
@@ -163,7 +161,9 @@ pass("navigation: shows page renders with its heading and current nav item");
 // --- Contact form UI ------------------------------------------------------
 
 await page.goto(`${baseUrl}/contatti`);
-await page.waitForSelector("[data-contact-form] form");
+await page.wait({
+  fn: "Boolean(document.querySelector('[data-contact-form] form'))",
+});
 
 const contact = await page.evaluate(() => {
   const clean = (value) => (value || "").replace(/\s+/g, " ").trim();
