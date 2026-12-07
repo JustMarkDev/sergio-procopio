@@ -37,7 +37,7 @@ function pass(message) {
   say(`✓ ${message}`);
 }
 
-const startUrl = page.url();
+const startUrl = await page.evaluate(() => location.href);
 const baseUrl = new URL(startUrl).origin;
 assert(
   baseUrl.startsWith("http://") || baseUrl.startsWith("https://"),
