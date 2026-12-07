@@ -11,6 +11,7 @@
     "lint": "vp lint",
     "format": "vp fmt",
     "test": "vp test run --config vitest.config.ts",
+    "test:e2e": "bash e2e/run.sh",
     "prepare": "vp config"
   },
   "dependencies": {
