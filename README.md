@@ -13,14 +13,14 @@ Il progetto è costruito con Astro 7, TypeScript vanilla per le interazioni, Tai
 | Styling        | Tailwind CSS 4 tramite `@tailwindcss/vite`     |
 | Animazioni     | CSS transitions e keyframes                    |
 | Contenuti      | Astro Content Collections                      |
-| Email contatti | Astro Actions + Resend                         |
+| Email contatti | Astro Actions + Nightmail                      |
 | Deploy         | Vercel con sitemap, Analytics e Speed Insights |
 
 ## Requisiti
 
 - Node.js `>=22.12.0`
 - Bun
-- Variabile ambiente `RESEND_API_KEY` per il modulo contatti
+- Variabile ambiente `NIGHTMAIL_API_KEY` per il modulo contatti
 
 ## Avvio Locale
 
@@ -36,7 +36,7 @@ Il server di sviluppo parte su `http://localhost:4321`.
 Per testare l'invio email in locale, crea un file `.env.local` con:
 
 ```env
-RESEND_API_KEY=...
+NIGHTMAIL_API_KEY=...
 ```
 
 ## Comandi
@@ -54,7 +54,7 @@ RESEND_API_KEY=...
 /
 |-- public/                  # File statici serviti senza trasformazioni
 |-- src/
-|   |-- actions/             # Server actions, incluso invio contatti con Resend
+|   |-- actions/             # Server actions, incluso invio contatti con Nightmail
 |   |-- assets/              # Immagini ottimizzate da Astro
 |   |-- components/          # Componenti Astro e moduli client
 |   |   `-- custom/          # Componenti specifici del sito
@@ -145,9 +145,9 @@ I contenuti editoriali vivono in `src/content/pages/`. La pagina biografia usa `
 Il modulo in `src/components/custom/ContactForm.astro` invia i dati tramite `actions.sendContactEmail` in `src/actions/index.ts`.
 
 - La validazione server-side è gestita con Zod.
-- L'invio email usa Resend.
-- La chiave `RESEND_API_KEY` deve essere configurata in locale e su Vercel.
-- Il mittente configurato è `sito@contatti.sergioprocopio.it` e il destinatario è `info@sergioprocopio.it`.
+- L'invio email usa Nightmail (`@nightmail/sdk`).
+- La chiave `NIGHTMAIL_API_KEY` (chiave Send only limitata a `sergioprocopio.it`) deve essere configurata in locale e su Vercel.
+- Il mittente configurato è `sito@sergioprocopio.it` e il destinatario è `info@sergioprocopio.it`; Reply-To è l'indirizzo del visitatore.
 
 ## Stili
 
