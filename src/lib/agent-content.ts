@@ -239,7 +239,7 @@ export const privacyMarkdown = () =>
     "Misure precontrattuali richieste dall'interessato per le richieste di contatto (art. 6.1.b GDPR). Legittimo interesse per sicurezza del sito e statistiche aggregate (art. 6.1.f GDPR).",
     "",
     "## Cookie, destinatari e conservazione",
-    "Il sito non imposta cookie di profilazione né pubblicitari. I dati non sono venduti né usati per marketing e sono trattati dai fornitori Vercel (hosting e statistiche), Resend (invio email del modulo) e dal servizio di posta del titolare, anche fuori dallo Spazio Economico Europeo con le garanzie previste dal GDPR. I messaggi sono conservati per il tempo necessario a gestire la richiesta e, se nasce un rapporto, per i termini di legge.",
+    "Il sito non imposta cookie di profilazione né pubblicitari. I dati non sono venduti né usati per marketing e sono trattati dai fornitori Vercel (hosting e statistiche), Nightmail su Amazon Web Services (invio email del modulo) e dal servizio di posta del titolare, anche fuori dallo Spazio Economico Europeo con le garanzie previste dal GDPR. I messaggi sono conservati per il tempo necessario a gestire la richiesta e, se nasce un rapporto, per i termini di legge.",
     "",
     "Si può presentare reclamo al Garante per la protezione dei dati personali. Il testo completo è nella pagina privacy.",
     "",
