@@ -8,9 +8,25 @@
       "permanent": true
     },
     {
+      "source": "/_image",
+      "has": [
+        { "type": "query", "key": "href", "value": "(?<href>/_astro/[^?#]+)" },
+        { "type": "query", "key": "w", "value": "(?<w>[0-9]+)" },
+        { "type": "query", "key": "q", "value": "(?<q>[0-9]+)" }
+      ],
+      "destination": "/_vercel/image?url=:href&w=:w&q=:q",
+      "permanent": true
+    },
+    {
       "source": "/sitemap.xml",
       "destination": "/sitemap-index.xml",
       "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/_image",
+      "destination": "/_image-not-found"
     }
   ]
 }
