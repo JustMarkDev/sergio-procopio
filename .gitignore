@@ -26,3 +26,5 @@ astro-dev.err.log
 
 .vercel
 .vitest/
+
+.tear-failures/
