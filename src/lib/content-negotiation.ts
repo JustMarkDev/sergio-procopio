@@ -50,32 +50,35 @@ type AcceptEntry = {
 const qualityValuePattern = /^(?:0(?:\.\d{0,3})?|1(?:\.0{0,3})?)$/;
 
 const parseAccept = (header: string): AcceptEntry[] =>
-  header.split(",").map((raw, position) => {
-    const parts = raw
-      .trim()
-      .split(";")
-      .map((part) => part.trim());
-    const type = parts[0].toLowerCase();
-    let q = 1;
+  header
+    .split(",")
+    .map((raw, position) => {
+      const parts = raw
+        .trim()
+        .split(";")
+        .map((part) => part.trim());
+      const type = parts[0].toLowerCase();
+      let q = 1;
 
-    for (const parameter of parts.slice(1)) {
-      const separator = parameter.indexOf("=");
-      const name = (separator === -1 ? parameter : parameter.slice(0, separator)).trim();
+      for (const parameter of parts.slice(1)) {
+        const separator = parameter.indexOf("=");
+        const name = (separator === -1 ? parameter : parameter.slice(0, separator)).trim();
 
-      if (name.toLowerCase() !== "q") continue;
+        if (name.toLowerCase() !== "q") continue;
 
-      const value = separator === -1 ? "" : parameter.slice(separator + 1).trim();
-      q = qualityValuePattern.test(value) ? Number(value) : 0;
-      break;
-    }
+        const value = separator === -1 ? "" : parameter.slice(separator + 1).trim();
+        q = qualityValuePattern.test(value) ? Number(value) : 0;
+        break;
+      }
 
-    return {
-      type,
-      q,
-      specificity: type === "*/*" ? 0 : type.endsWith("/*") ? 1 : 2,
-      position,
-    };
-  });
+      return {
+        type,
+        q,
+        specificity: type === "*/*" ? 0 : type.endsWith("/*") ? 1 : 2,
+        position,
+      };
+    })
+    .filter((entry) => entry.type !== "");
 
 const matches = (entry: AcceptEntry, candidate: string) => {
   if (entry.type === "*/*") return true;

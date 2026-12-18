@@ -22,6 +22,12 @@ describe("preferredMediaType", () => {
     expect(preferredMediaType(null)).toBe("text/html");
   });
 
+  it("defaults to HTML when Accept is empty or lists no ranges", () => {
+    expect(preferredMediaType("")).toBe("text/html");
+    expect(preferredMediaType("   ")).toBe("text/html");
+    expect(preferredMediaType(",")).toBe("text/html");
+  });
+
   it("selects Markdown when it is explicitly requested", () => {
     expect(preferredMediaType("text/markdown")).toBe("text/markdown");
     expect(preferredMediaType("TEXT/MARKDOWN")).toBe("text/markdown");
