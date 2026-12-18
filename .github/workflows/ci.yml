@@ -27,4 +27,5 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run check
       - run: bun run test
+      - run: bun run formal
       - run: bun run build
