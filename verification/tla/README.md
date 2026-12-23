@@ -14,10 +14,10 @@ The command runs `tla "verification/tla/*.tla.ts" -noTE` using `tla@0.0.22`, pat
 
 Imports `preferredMediaType`, `isDocumentPath`, `markdownEndpointPath` and `documentCacheControl` from `src/lib/content-negotiation.ts`.
 
-- Inputs are finite literal unions: 20 `Accept` header values (absent, empty, whitespace, comma-only, explicit HTML/Markdown, quality ties, wildcards, `q=0`, invalid `q`), 15 document/asset paths, and every `{ serve, reason }` cache decision.
+- Inputs are finite literal unions: 20 `Accept` header values (absent, empty, whitespace, comma-only, explicit HTML/Markdown, quality ties, wildcards, `q=0`, invalid `q`), 18 document/asset paths, and every `{ serve, reason }` cache decision on 5 representative pages with and without event dates.
 - Actions take a full snapshot and reset the other slices, since the functions are pure and independent. This keeps the search focused on input coverage instead of the Cartesian product of unrelated results.
-- Invariants: `emptyAcceptDefaultsToHtml`, `explicitMediaRangesResolve`, `qualityAndSpecificityDecide`, `rejectedRangesReturnNull`, `documentPathsAreNegotiated`, `nonDocumentPathsAreSkipped`, `markdownEndpointsAreCanonical`, `agentOnlyMarkdownIsPrivate`, `otherDecisionsAreSharedlyCacheable`.
-- Passing run: 14,720 states generated, 359 distinct states, depth 3.
+- Invariants: `emptyAcceptDefaultsToHtml`, `explicitMediaRangesResolve`, `qualityAndSpecificityDecide`, `rejectedRangesReturnNull`, `documentPathsAreNegotiated`, `nonDocumentPathsAreSkipped`, `markdownEndpointsAreCanonical`, `agentOnlyMarkdownIsPrivate`, `otherDecisionsAreSharedlyCacheable`, `datedPagesKeepShortLifetime`.
+- Passing run: 21,557 states generated, 317 distinct states, depth 3.
 
 ### `contact-security.tla.ts`
 

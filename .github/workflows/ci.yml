@@ -21,11 +21,36 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          bun-version: 1.4.4
-      - run: bun install --frozen-lockfile
+          fetch-depth: 0
+          filter: blob:none
+      - uses: voidzero-dev/setup-vp@f73b5bad028718b08aaee25279c97aecd73644b3 # v1.23.2
+        with:
+          cache: true
+          run-install: |
+            - args: ['--frozen-lockfile']
       - run: bun run check
-      - run: bun run test
+      - name: Test
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          if [ "${GITHUB_EVENT_NAME}" != "pull_request" ]; then
+            bun run test
+            exit 0
+          fi
+          if ! git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null; then
+            bun run test
+            exit 0
+          fi
+          base="$(git merge-base "$BASE_SHA" HEAD)"
+          out="$(mktemp)"
+          if ! vp test run --config vitest.config.ts --changed "$base" --passWithNoTests 2>&1 | tee "$out"; then
+            exit 1
+          fi
+          if grep -qE 'No changed files found|No affected test files found' "$out"; then
+            echo "No tests selected by --changed; running the full suite."
+            bun run test
+          fi
       - run: bun run formal
       - run: bun run build

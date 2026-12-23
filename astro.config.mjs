@@ -20,6 +20,12 @@ const publicShowPages = readdirSync(showsDirectory)
     return [new URL(`/spettacoli/${slug}`, siteUrl).toString()];
   });
 
+const bundleServerDependencies = {
+  name: "bundle-server-dependencies",
+  apply: /** @type {const} */ ("build"),
+  config: () => ({ ssr: { noExternal: /** @type {const} */ (true) } }),
+};
+
 // https://astro.build/config
 export default defineConfig({
   site: siteUrl,
@@ -41,6 +47,6 @@ export default defineConfig({
   prefetch: { prefetchAll: true, defaultStrategy: "viewport" },
   integrations: [sitemap({ customPages: publicShowPages })],
   vite: {
-    plugins: [tailwindcss()],
+    plugins: [tailwindcss(), bundleServerDependencies],
   },
 });

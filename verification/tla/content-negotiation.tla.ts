@@ -32,6 +32,9 @@ type NegotiatedType = "text/html" | "text/markdown" | null;
 type DocumentPath =
   | "/"
   | "/about"
+  | "/calendario"
+  | "/spettacoli"
+  | "/spettacoli/"
   | "/contact"
   | "/privacy/"
   | "/spettacoli/comico"
@@ -45,6 +48,8 @@ type DocumentPath =
   | "/robots.txt"
   | "/assets/photo.jpg"
   | "/foo.html.txt";
+
+type CachedPath = "/" | "/calendario" | "/spettacoli" | "/spettacoli/" | "/spettacoli/comico";
 
 type CacheReason = "agent" | "accept-header" | null;
 
@@ -79,15 +84,15 @@ export const classify = (value: DocumentPath) => {
   cacheControl = "public, max-age=0, s-maxage=300, stale-while-revalidate=86400";
 };
 
-export const decideCache = (serve: boolean, reason: CacheReason) => {
+export const decideCache = (serve: boolean, reason: CacheReason, value: CachedPath) => {
   accept = null;
   mediaType = "text/html";
-  path = "/";
-  documentPath = true;
-  endpoint = "/api/markdown/home";
+  path = value;
+  documentPath = isDocumentPath(value);
+  endpoint = markdownEndpointPath(value);
   cacheServe = serve;
   cacheReason = reason;
-  cacheControl = documentCacheControl({ serve, reason });
+  cacheControl = documentCacheControl({ serve, reason }, value);
 };
 
 export const emptyAcceptDefaultsToHtml = () =>
@@ -120,6 +125,9 @@ export const documentPathsAreNegotiated = () =>
   !(
     path === "/" ||
     path === "/about" ||
+    path === "/calendario" ||
+    path === "/spettacoli" ||
+    path === "/spettacoli/" ||
     path === "/contact" ||
     path === "/privacy/" ||
     path === "/spettacoli/comico" ||
@@ -154,4 +162,10 @@ export const agentOnlyMarkdownIsPrivate = () =>
 
 export const otherDecisionsAreSharedlyCacheable = () =>
   (cacheServe && cacheReason === "agent") ||
+  cacheControl === "public, max-age=0, s-maxage=300, stale-while-revalidate=86400" ||
+  cacheControl === "public, max-age=0, s-maxage=86400, stale-while-revalidate=604800";
+
+export const datedPagesKeepShortLifetime = () =>
+  !(path === "/" || path === "/calendario" || path === "/spettacoli/comico") ||
+  cacheControl === "private, no-store" ||
   cacheControl === "public, max-age=0, s-maxage=300, stale-while-revalidate=86400";

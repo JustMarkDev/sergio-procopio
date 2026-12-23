@@ -140,13 +140,39 @@ describe("response headers", () => {
 describe("documentCacheControl", () => {
   it("keeps agent-only Markdown out of the shared cache", () => {
     const agent = documentMarkdownDecision(requestWith({ "user-agent": "GPTBot", accept: "*/*" }));
-    expect(documentCacheControl(agent)).toBe("private, no-store");
+    expect(documentCacheControl(agent, "/")).toBe("private, no-store");
+    expect(documentCacheControl(agent, "/biografia")).toBe("private, no-store");
   });
 
   it("lets the CDN cache HTML and explicit Accept: text/markdown", () => {
     const html = documentMarkdownDecision(requestWith({ accept: "text/html" }));
     const markdown = documentMarkdownDecision(requestWith({ accept: "text/markdown" }));
-    expect(documentCacheControl(html)).toContain("s-maxage=300");
-    expect(documentCacheControl(markdown)).toContain("s-maxage=300");
+    expect(documentCacheControl(html, "/")).toContain("s-maxage=300,");
+    expect(documentCacheControl(markdown, "/")).toContain("s-maxage=300,");
+  });
+
+  it.each(["/", "/calendario", "/corso-di-teatro", "/spettacoli/comico", "/pagina-nuova"])(
+    "keeps the short lifetime on %s",
+    (pathname) => {
+      const html = documentMarkdownDecision(requestWith({ accept: "text/html" }));
+      expect(documentCacheControl(html, pathname)).toContain("s-maxage=300,");
+    },
+  );
+
+  it.each([
+    "/about",
+    "/biografia",
+    "/biografia/",
+    "/contact",
+    "/contatti",
+    "/galleria",
+    "/privacy",
+    "/spettacoli",
+    "/spettacoli/",
+  ])("caches %s for a day because it lists no dates", (pathname) => {
+    const html = documentMarkdownDecision(requestWith({ accept: "text/html" }));
+    const markdown = documentMarkdownDecision(requestWith({ accept: "text/markdown" }));
+    expect(documentCacheControl(html, pathname)).toContain("s-maxage=86400,");
+    expect(documentCacheControl(markdown, pathname)).toContain("s-maxage=86400,");
   });
 });

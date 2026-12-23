@@ -32,13 +32,33 @@ export const shouldServeDocumentMarkdown = (request: MinimalRequest) =>
   documentMarkdownDecision(request).serve;
 
 const DOCUMENT_CACHE_CONTROL = "public, max-age=0, s-maxage=300, stale-while-revalidate=86400";
+const DATELESS_DOCUMENT_CACHE_CONTROL =
+  "public, max-age=0, s-maxage=86400, stale-while-revalidate=604800";
+
+const DATELESS_DOCUMENT_PATHS = [
+  "/about",
+  "/biografia",
+  "/contact",
+  "/contatti",
+  "/galleria",
+  "/privacy",
+  "/spettacoli",
+];
 
 /**
  * The CDN keys on Accept only. Markdown chosen from the User-Agent alone must not be cached,
  * or a browser sending the same vague Accept would receive it.
  */
-export const documentCacheControl = (decision: { serve: boolean; reason: string | null }) =>
-  decision.serve && decision.reason === "agent" ? "private, no-store" : DOCUMENT_CACHE_CONTROL;
+export const documentCacheControl = (
+  decision: { serve: boolean; reason: string | null },
+  pathname: string,
+) => {
+  if (decision.serve && decision.reason === "agent") return "private, no-store";
+
+  return DATELESS_DOCUMENT_PATHS.includes(pathname.replace(/\/+$/, ""))
+    ? DATELESS_DOCUMENT_CACHE_CONTROL
+    : DOCUMENT_CACHE_CONTROL;
+};
 
 type AcceptEntry = {
   type: string;

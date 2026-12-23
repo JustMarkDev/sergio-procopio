@@ -25,9 +25,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const headers = new Headers(response.headers);
   addVary(headers, "Accept", "Accept-Encoding");
   // Serve pages from Vercel's CDN; Vary keeps HTML and Markdown cached separately.
-  // Short TTL so the upcoming/past split of events rolls over without a redeploy.
   if (request.method === "GET" && response.status === 200 && !headers.has("Cache-Control")) {
-    headers.set("Cache-Control", documentCacheControl(decision));
+    headers.set("Cache-Control", documentCacheControl(decision, pathname));
   }
 
   return new Response(response.body, {
