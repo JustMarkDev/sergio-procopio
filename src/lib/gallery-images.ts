@@ -1,6 +1,5 @@
 import { getImage } from "astro:assets";
 
-// Each photo is served at three sizes: lightbox, masonry grid and thumbnail strip.
 export async function optimizeGalleryImages<T extends { src: ImageMetadata }>(images: T[]) {
   const unique = [...new Map(images.map((image) => [image.src.src, image])).values()];
 

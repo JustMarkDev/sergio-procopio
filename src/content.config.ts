@@ -169,7 +169,6 @@ const corsoCollection = defineCollection({
     }),
 });
 
-// Every course date is shown under the default course title.
 const dateCorsoCollection = defineCollection({
   loader: glob({ pattern: "*.md", base: "./src/content/date-corso" }),
   schema: z

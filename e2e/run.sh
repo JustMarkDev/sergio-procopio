@@ -1,19 +1,4 @@
 #!/usr/bin/env bash
-# End-to-end smoke test through Ardia, the user's own Chromium browser.
-#
-# It starts the Astro dev server when it isn't already running, opens one
-# background tab with `ardia browse open`, runs e2e/ardia/smoke.js in that tab
-# and closes only that tab again (also on failure).
-#
-# Requirements: bun, curl, and the Ardia CLI (`ardia`). Run it on macOS:
-#
-#   bun run test:e2e
-#
-# Optional environment:
-#   E2E_PORT=4321                  port for the local dev server
-#   E2E_BASE_URL=http://...        test an already running server instead
-#   E2E_SESSION=sergio-e2e-local   name of the Ardia browse session
-#   ARDIA_BIN=/path/to/ardia       use another ardia executable
 
 set -euo pipefail
 
@@ -55,8 +40,6 @@ cleanup() {
     echo "→ Closing test tab [$TAB_ID]"
     AGENT_BROWSER_SESSION="$SESSION" "$ARDIA_BIN" browse tab close "$TAB_ID" >/dev/null 2>&1 || true
   elif [ -n "$TAB_OPENED" ]; then
-    # `open` succeeded but its tab id could not be parsed: the dedicated session's
-    # current tab is the one that was just opened, so close only that one.
     echo "→ Closing the test tab opened by this run"
     AGENT_BROWSER_SESSION="$SESSION" "$ARDIA_BIN" browse tab close >/dev/null 2>&1 || true
   fi
@@ -67,7 +50,6 @@ cleanup() {
       local listeners
       listeners="$(lsof -ti "tcp:${PORT}" -sTCP:LISTEN 2>/dev/null || true)"
       if [ -n "$listeners" ]; then
-        # The Astro process can be a child of the bun script; stop the listener too.
         # shellcheck disable=SC2086
         kill $listeners >/dev/null 2>&1 || true
       fi
@@ -154,7 +136,6 @@ if ! "$ARDIA_BIN" browse script e2e/ardia/smoke.js --timeout 120s; then
   exit 1
 fi
 
-# Close explicitly on success; the EXIT trap covers failures.
 AGENT_BROWSER_SESSION="$SESSION" "$ARDIA_BIN" browse tab close "$TAB_ID" >/dev/null
 TAB_ID=""
 TAB_OPENED=""

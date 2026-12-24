@@ -8,7 +8,6 @@ export const server = {
     accept: "form",
     input: contactFormSchema,
     handler: async (input, context) => {
-      // Return a normal success response so bots cannot learn that the trap fired.
       if (isHoneypotSubmission(input.website)) {
         return { success: true, data: null };
       }

@@ -26,13 +26,11 @@ const bundleServerDependencies = {
   config: () => ({ ssr: { noExternal: /** @type {const} */ (true) } }),
 };
 
-// https://astro.build/config
 export default defineConfig({
   site: siteUrl,
   output: "server",
   adapter: vercel({
     webAnalytics: { enabled: true },
-    // Resize and re-encode (AVIF/WebP) on Vercel's image CDN instead of sharp inside the render function.
     imageService: true,
     imagesConfig: {
       sizes: [
@@ -40,7 +38,6 @@ export default defineConfig({
         1920, 2048,
       ],
       formats: ["image/avif", "image/webp"],
-      // Source URLs are content-hashed, so optimized variants never go stale.
       minimumCacheTTL: 31536000,
     },
   }),

@@ -7,12 +7,10 @@ import coat from "../../photoshoot/MyPhoto_177.webp";
 import reach from "../../photoshoot/MyPhoto_186.webp";
 import arms from "../../photoshoot/MyPhoto_195.webp";
 
-// Course dates take turns with these photoshoot frames so the list doesn't repeat one picture.
 const courseImages = [curtain, coat, curtainWide, reach, curtainPeek, arms];
 
 export const normalizeTitle = (title: string) => title.trim().toLowerCase();
 
-// Shows and course dates share one public timeline, each linked to its own page.
 export async function getCalendarEvents() {
   const [eventi, dateCorso, shows, corso] = await Promise.all([
     getCollection("eventi"),
@@ -34,7 +32,6 @@ export async function getCalendarEvents() {
       ]),
   );
 
-  // Events point at a show by title; a renamed show silently loses its dates, so say so in the logs.
   const showTitles = new Set(shows.map((show) => normalizeTitle(show.data.title)));
   for (const event of eventi) {
     if (!showTitles.has(normalizeTitle(event.data.name))) {
@@ -59,7 +56,6 @@ export async function getCalendarEvents() {
     .filter((event) => !event.data.draft && event.data.isPublic)
     .sort((a, b) => a.data.date.getTime() - b.data.date.getTime());
 
-  // Repeated dates of the same show walk through its photos in order.
   const seen = new Map<string, number>();
   for (const event of events) {
     const key = event.kind === "corso" ? "" : normalizeTitle(event.data.name);

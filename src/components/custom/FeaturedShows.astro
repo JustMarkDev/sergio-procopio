@@ -18,7 +18,6 @@ interface Props {
 }
 
 const { shows } = Astro.props;
-// Keeps the markup valid while the real source waits in data-src.
 const BLANK_IMAGE =
   "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 ---
@@ -71,7 +70,6 @@ const BLANK_IMAGE =
               data-active={index === 0 ? "true" : "false"}
               class="featured-link group relative block py-1.5 text-[clamp(1.35rem,3.8vw,3.5rem)] uppercase leading-[1.05] tracking-[0.01em] text-foreground/40 transition-colors duration-300 before:absolute before:inset-y-2.5 before:left-0 before:w-[3px] before:scale-y-0 before:bg-primary-hover before:transition-transform before:duration-300 data-[active=true]:text-foreground data-[active=true]:before:scale-y-100"
             >
-              {/* Only transforms move on hover, so nothing reflows. */}
               <span class="block transition-transform duration-300 group-data-[active=true]:translate-x-5">
                 {show.title}
               </span>
@@ -80,7 +78,6 @@ const BLANK_IMAGE =
         ))
       }
     </ul>
-    {/* Every description shares one grid cell, so the block is always as tall as the longest. */}
     <div class="mt-8 grid max-w-[36ch] text-base font-light leading-relaxed text-foreground/85 lg:text-lg">
       {
         shows.map((show, index) => (
@@ -195,8 +192,6 @@ const BLANK_IMAGE =
       if (first.complete && first.naturalWidth > 0) markLoaded(0);
     }
 
-    // Hover devices fetch the other photos once the section is near the viewport and the page
-    // is idle, so a hover is instant without downloading the whole set up front.
     const canHover = window.matchMedia("(hover: hover)").matches;
     let warmHandle: number | undefined;
     let warmKind: "idle" | "timeout" | undefined;
@@ -248,7 +243,6 @@ const BLANK_IMAGE =
       warmObserver.observe(section);
     }
 
-    // Touch screens cannot hover, so the shows rotate on their own while in view.
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     autoplay = window.matchMedia("(hover: none)").matches && !reducedMotion && links.length > 1;
     let observer: IntersectionObserver | undefined;

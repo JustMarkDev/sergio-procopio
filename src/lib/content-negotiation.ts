@@ -9,22 +9,16 @@ export type ProducedMediaType = (typeof PRODUCED_MEDIA_TYPES)[number];
 
 const hasFileExtension = (pathname: string) => /\/[^/]*\.[^/]+$/.test(pathname);
 
-/** Paths that participate in HTML/Markdown Accept negotiation. */
 export const isDocumentPath = (pathname: string) =>
   !pathname.startsWith("/api/") &&
   !pathname.startsWith("/_") &&
   (!hasFileExtension(pathname) || pathname.toLowerCase().endsWith(".html"));
 
-/** Map a document URL to the internal Markdown representation endpoint. */
 export const markdownEndpointPath = (pathname: string) => {
   const normalized = pathname.replace(/^\/+|\/+$/g, "");
   return `/api/markdown/${normalized || "home"}`;
 };
 
-/**
- * Prefer Markdown when Accept asks for it, or when an AI agent sends an
- * Accept header that does not distinguish HTML from Markdown.
- */
 export const documentMarkdownDecision = (request: MinimalRequest) =>
   detectShouldServeMarkdown(request);
 
@@ -45,10 +39,6 @@ const DATELESS_DOCUMENT_PATHS = [
   "/spettacoli",
 ];
 
-/**
- * The CDN keys on Accept only. Markdown chosen from the User-Agent alone must not be cached,
- * or a browser sending the same vague Accept would receive it.
- */
 export const documentCacheControl = (
   decision: { serve: boolean; reason: string | null },
   pathname: string,
@@ -108,7 +98,6 @@ const matches = (entry: AcceptEntry, candidate: string) => {
   return entry.type === candidate;
 };
 
-/** Select a representation according to RFC 9110 quality and specificity rules. */
 export const preferredMediaType = (header: string | null): ProducedMediaType | null => {
   if (header === null) return "text/html";
 

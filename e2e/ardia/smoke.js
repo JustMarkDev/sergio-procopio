@@ -1,14 +1,3 @@
-// Ardia browser smoke test for the Sergio Procopio site.
-//
-// Run it through e2e/run.sh, which starts the dev server when needed and opens
-// a dedicated test tab:
-//
-//   ardia browse script e2e/ardia/smoke.js --timeout 120s
-//
-// The script runs inside Ardia's sandbox and drives the tab opened by run.sh.
-// It checks the home page, client-side navigation and the contact form UI. The
-// form is deliberately never submitted, so no email is sent.
-
 const say = (message) => {
   if (typeof log === "function") log(message);
   else console.log(message);
@@ -43,8 +32,6 @@ assert(
   baseUrl.startsWith("http://") || baseUrl.startsWith("https://"),
   `Unexpected start URL: ${startUrl}`,
 );
-
-// --- Home -----------------------------------------------------------------
 
 await page.goto(`${baseUrl}/`);
 await page.wait({
@@ -121,8 +108,6 @@ pass("home: five main navigation links point at the expected routes");
 assertEqual(home.contactCta, "Richiedi una data", "home: header contact CTA copy");
 pass("home: header CTA invites visitors to request a date");
 
-// --- Navigation -----------------------------------------------------------
-
 const navClick = await page.evaluate(() => {
   const link = document.querySelector(
     'header nav[aria-label="Navigazione principale"] a[data-nav-link="/spettacoli"]',
@@ -157,8 +142,6 @@ assert(
 );
 assert(shows.activeLinks > 0, "navigation: Spettacoli is not marked current after navigating");
 pass("navigation: shows page renders with its heading and current nav item");
-
-// --- Contact form UI ------------------------------------------------------
 
 await page.goto(`${baseUrl}/contatti`);
 await page.wait({

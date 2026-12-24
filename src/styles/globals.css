@@ -1,6 +1,5 @@
 @import "tailwindcss";
 
-/* Approximate metric-adjusted fallback (Arial) to limit layout shift while Jost loads. */
 @font-face {
   font-family: "Jost Fallback";
   src: local("Arial");
@@ -40,7 +39,7 @@
 
 @layer base {
   :root {
-    --background: #070a11; /* near-black with a navy cast */
+    --background: #070a11;
     --foreground: #e9e7e2;
 
     --card: #070a11;
@@ -49,7 +48,6 @@
     --popover: #070a11;
     --popover-foreground: #e9e7e2;
 
-    /* One accent: deep cobalt for fills, its pale tint for text and lines on dark. */
     --primary: #2b4c9b;
     --primary-hover: #3a5fb8;
     --primary-soft: #8ea6e0;
@@ -117,7 +115,6 @@
   }
 }
 
-/* Rendered markdown (biography, shows, course). */
 @layer components {
   .richtext h2 {
     margin: 4rem 0 1.5rem;
@@ -165,7 +162,6 @@
     color: var(--foreground);
   }
 
-  /* Biography: section titles sit in a side column, the list becomes a timeline. */
   .richtext.bio ul {
     max-width: 44rem;
     padding: 0;
@@ -239,7 +235,6 @@
   animation-delay: calc(0.1s + var(--i) * 0.12s);
 }
 
-/* Hidden only when scripts can run, so the content never depends on JS to appear. */
 @media (scripting: enabled) {
   .reveal {
     opacity: 0;
@@ -254,7 +249,6 @@
   }
 }
 
-/* Loading placeholder: a soft highlight sweeping across the card colour. */
 .skeleton {
   background-color: var(--secondary);
   background-image: linear-gradient(

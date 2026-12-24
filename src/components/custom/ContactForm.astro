@@ -183,7 +183,6 @@ const inputClassName =
         const { error } = await actions.sendContactEmail(new FormData(form));
         if (error) {
           if (isInputError(error)) {
-            // An input error's own message is a JSON dump; show the schema's field message instead.
             const message = Object.values(error.fields).flat()[0] as string | undefined;
             showError(message || "Controlla i campi e riprova.");
             return;

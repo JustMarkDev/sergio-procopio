@@ -1,8 +1,3 @@
-/**
- * Trust-anchor copy for agent-readable markdown and structured data (JSON-LD).
- * It powers agent markdown/SEO only and must not be rendered as visible HTML.
- */
-
 import { SITE_URL } from "../consts";
 
 export const CONTACT_NAP = {
@@ -27,7 +22,6 @@ export const CONTACT_TRUST_EN = [
   `Contact details (name, phone, email): ${CONTACT_NAP.name}, phone ${CONTACT_NAP.telephoneDisplay}, email ${CONTACT_NAP.email}. The canonical website is ${CONTACT_NAP.url}.`,
 ].join("\n\n");
 
-// The booking steps shown on the contact page and repeated in its Markdown copy.
 export const CONTACT_STEPS = {
   it: [
     {

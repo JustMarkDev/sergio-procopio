@@ -1,6 +1,6 @@
 export interface LightboxImage {
-  src: string; // 1200px optimized WebP
-  thumbSrc: string; // 120px optimized WebP
+  src: string;
+  thumbSrc: string;
   alt: string;
   title: string;
   subtitle: string;
@@ -237,7 +237,6 @@ function initLightbox(scope: LightboxScope) {
     }
   });
 
-  // Native dialog focus trapping handles Tab; this only restores the page afterwards.
   dialog.addEventListener("close", () => {
     closing = false;
     if (openFrame !== undefined) cancelAnimationFrame(openFrame);

@@ -23,7 +23,6 @@ const heroImage = await getImage({
 const allShows = (await getCollection("spettacoli")).filter(
     (show) => !show.data.draft,
 );
-// Highlighted shows come first.
 const featuredShows = await Promise.all(allShows
     .sort((a, b) => (b.data.highlight ? 1 : 0) - (a.data.highlight ? 1 : 0))
     .map(async (show) => {
