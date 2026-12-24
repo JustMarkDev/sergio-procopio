@@ -8,42 +8,41 @@ import { optimizeGalleryImages } from "../lib/gallery-images";
 const spettacoli = await getCollection("spettacoli");
 
 const galleryImagesFromShows = spettacoli
-    .filter((show) => !show.data.draft)
-    .flatMap((show) =>
-        show.data.galleryImages.map((image, index) => ({
-            src: image,
-            alt: `${show.data.title} - immagine ${index + 1}`,
-            showId: show.id,
-            title: show.data.title,
-            subtitle: getImageTitleFromPath(image.src) || `immagine ${index + 1}`,
-            width: image.width,
-            height: image.height,
-        })),
-    );
+  .filter((show) => !show.data.draft)
+  .flatMap((show) =>
+    show.data.galleryImages.map((image, index) => ({
+      src: image,
+      alt: `${show.data.title} - immagine ${index + 1}`,
+      showId: show.id,
+      title: show.data.title,
+      subtitle: getImageTitleFromPath(image.src) || `immagine ${index + 1}`,
+      width: image.width,
+      height: image.height,
+    })),
+  );
 
 const galleryImages = await optimizeGalleryImages(galleryImagesFromShows);
 ---
 
 <Layout
-    title="Galleria | Sergio Procopio"
-    description="Scopri le immagini dei momenti più emozionanti degli spettacoli teatrali di Sergio Procopio."
+  title="Galleria | Sergio Procopio"
+  description="Scopri le immagini dei momenti più emozionanti degli spettacoli teatrali di Sergio Procopio."
 >
-    <div class="container mx-auto min-h-screen px-4 pb-24 pt-36 md:px-8 lg:px-12">
-        <header class="mb-16 max-w-4xl">
-            <h1 class="text-[clamp(2.75rem,8vw,7rem)] uppercase leading-[0.92]">Galleria</h1>
-            <p class="mt-6 max-w-2xl text-lg font-light leading-relaxed text-muted-foreground lg:text-xl">
-                Un'immagine vale più di mille parole, specialmente quando il silenzio è il protagonista sul palcoscenico.
-            </p>
-        </header>
+  <div class="container mx-auto min-h-screen px-4 pb-24 pt-36 md:px-8 lg:px-12">
+    <header class="mb-16 max-w-4xl">
+      <h1 class="text-[clamp(2.75rem,8vw,7rem)] uppercase leading-[0.92]">Galleria</h1>
+      <p class="mt-6 max-w-2xl text-lg font-light leading-relaxed text-muted-foreground lg:text-xl">
+        Un'immagine vale più di mille parole, specialmente quando il silenzio è il protagonista sul
+        palcoscenico.
+      </p>
+    </header>
 
-        {
-            galleryImages.length > 0 ? (
-                <GalleryView images={galleryImages} />
-            ) : (
-                <p class="border-y border-border py-12 font-light text-muted-foreground">
-                    La galleria è momentaneamente vuota.
-                </p>
-            )
-        }
-    </div>
+    {galleryImages.length > 0 ? (
+      <GalleryView images={galleryImages} />
+    ) : (
+      <p class="border-y border-border py-12 font-light text-muted-foreground">
+        La galleria è momentaneamente vuota.
+      </p>
+    )}
+  </div>
 </Layout>

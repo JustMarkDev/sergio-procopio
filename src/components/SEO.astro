@@ -1,5 +1,5 @@
 ---
-import { SITE_TITLE, SITE_DESCRIPTION, SITE_URL } from '../consts';
+import { SITE_TITLE, SITE_DESCRIPTION, SITE_URL } from "../consts";
 
 interface Props {
   title?: string;
@@ -13,7 +13,7 @@ interface Props {
 const {
   title = SITE_TITLE,
   description = SITE_DESCRIPTION,
-  image = '/og-image.jpg',
+  image = "/og-image.jpg",
   canonicalPath = Astro.routePattern,
   noindex = false,
   alternates = [],
@@ -36,7 +36,10 @@ const imageURL = new URL(image, site);
 {noindex && <meta name="robots" content="noindex" />}
 
 {!noindex && <link rel="canonical" href={canonicalURL} />}
-{!noindex && alternates.map((alternate) => <link rel="alternate" hreflang={alternate.hreflang} href={alternate.href} />)}
+{!noindex &&
+  alternates.map((alternate) => (
+    <link rel="alternate" hreflang={alternate.hreflang} href={alternate.href} />
+  ))}
 
 <title>{title}</title>
 <meta name="title" content={title} />

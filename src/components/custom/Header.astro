@@ -22,13 +22,11 @@ const isActive = (href: string) =>
   <div
     aria-hidden="true"
     class="header-fade pointer-events-none absolute inset-x-0 top-0 h-28 bg-linear-to-b from-background/80 via-background/30 to-transparent"
-  >
-  </div>
+  ></div>
   <div
     aria-hidden="true"
     class="header-glass pointer-events-none absolute inset-0 border-b border-border bg-background/85 opacity-0 backdrop-blur-xl"
-  >
-  </div>
+  ></div>
   <div class="container relative mx-auto px-4 md:px-8 lg:px-12">
     <div class="flex h-[68px] items-center gap-6">
       <a
@@ -40,22 +38,20 @@ const isActive = (href: string) =>
 
       <nav class="hidden lg:block" aria-label="Navigazione principale">
         <ul class="flex items-center gap-7">
-          {
-            navLinks.map((link) => (
-              <li>
-                <a
-                  href={link.href}
-                  data-nav-link={link.href}
-                  aria-current={isActive(link.href) ? "page" : undefined}
-                  class={`inline-flex min-h-11 items-center whitespace-nowrap text-[11px] font-medium uppercase tracking-[0.14em] transition-colors duration-200 hover:text-foreground ${
-                    isActive(link.href) ? "text-primary-soft" : "text-foreground/65"
-                  }`}
-                >
-                  {link.name}
-                </a>
-              </li>
-            ))
-          }
+          {navLinks.map((link) => (
+            <li>
+              <a
+                href={link.href}
+                data-nav-link={link.href}
+                aria-current={isActive(link.href) ? "page" : undefined}
+                class={`inline-flex min-h-11 items-center whitespace-nowrap text-[11px] font-medium uppercase tracking-[0.14em] transition-colors duration-200 hover:text-foreground ${
+                  isActive(link.href) ? "text-primary-soft" : "text-foreground/65"
+                }`}
+              >
+                {link.name}
+              </a>
+            </li>
+          ))}
         </ul>
       </nav>
 
@@ -107,25 +103,26 @@ const isActive = (href: string) =>
       aria-hidden="true"
       inert
     >
-      <nav aria-label="Menu mobile" class="mobile-nav-panel max-h-[calc(100dvh-68px)] overflow-y-auto">
+      <nav
+        aria-label="Menu mobile"
+        class="mobile-nav-panel max-h-[calc(100dvh-68px)] overflow-y-auto"
+      >
         <ul class="pb-5 pt-1">
-          {
-            navLinks.map((link) => (
-              <li>
-                <a
-                  href={link.href}
-                  data-nav-link={link.href}
-                  data-nav-mobile
-                  aria-current={isActive(link.href) ? "page" : undefined}
-                  class={`flex min-h-12 items-center border-t border-border text-sm font-medium uppercase tracking-[0.14em] transition-colors duration-200 hover:text-foreground ${
-                    isActive(link.href) ? "text-primary-soft" : "text-foreground/80"
-                  }`}
-                >
-                  {link.name}
-                </a>
-              </li>
-            ))
-          }
+          {navLinks.map((link) => (
+            <li>
+              <a
+                href={link.href}
+                data-nav-link={link.href}
+                data-nav-mobile
+                aria-current={isActive(link.href) ? "page" : undefined}
+                class={`flex min-h-12 items-center border-t border-border text-sm font-medium uppercase tracking-[0.14em] transition-colors duration-200 hover:text-foreground ${
+                  isActive(link.href) ? "text-primary-soft" : "text-foreground/80"
+                }`}
+              >
+                {link.name}
+              </a>
+            </li>
+          ))}
           <li class="pt-3">
             <a
               href="/contatti"

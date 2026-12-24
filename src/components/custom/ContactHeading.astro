@@ -8,9 +8,7 @@ const words = ["scuola", "parrocchia", "associazione"];
 ---
 
 <h1 id={id} class="text-[clamp(1.5rem,3vw,2.9rem)] uppercase leading-[0.98]">
-  <span class="sr-only">
-    Porta l'emozione nella tua scuola, parrocchia o associazione.
-  </span>
+  <span class="sr-only">Porta l'emozione nella tua scuola, parrocchia o associazione.</span>
   <span aria-hidden="true">
     <span class="block">Porta l'emozione</span>
     <span class="flex items-baseline gap-[0.2em] whitespace-nowrap">
@@ -20,17 +18,15 @@ const words = ["scuola", "parrocchia", "associazione"];
         data-rotating-words
       >
         <span class="invisible col-start-1 row-start-1">associazione</span>
-        {
-          words.map((word, index) => (
-            <span
-              class="rotating-word col-start-1 row-start-1"
-              data-rotating-word
-              data-active={index === 0 ? "true" : "false"}
-            >
-              {word}
-            </span>
-          ))
-        }
+        {words.map((word, index) => (
+          <span
+            class="rotating-word col-start-1 row-start-1"
+            data-rotating-word
+            data-active={index === 0 ? "true" : "false"}
+          >
+            {word}
+          </span>
+        ))}
       </span>
     </span>
   </span>
