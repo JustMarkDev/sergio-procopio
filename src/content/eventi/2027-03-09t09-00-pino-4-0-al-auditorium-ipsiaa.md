@@ -1,9 +1,9 @@
 ---
-spettacolo: Pino 4.0
-date: 09-03-2027 09:00
-venue: Auditorium ipsiaa
-city: Pozzuolo del Friuli
-address: Via delle scuole ,10
+spettacolo: La Valigia di S. Francesco
+date: 14-03-2027 15:30
+venue: Tatro oratorio paolo VI
+city: Castel Mella  BS
+address: Via Marconi, 25
 isPublic: true
 draft: false
 ---
