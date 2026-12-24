@@ -1,9 +1,9 @@
 ---
-spettacolo: La Valigia di S. Francesco
-date: 31-01-2027 16:30
-venue: Sala polifunzionale Don Vittorio Chiari
-city: Sondrio
-address: Via Don Bosco ,8
+spettacolo: Il Bullo
+date: 19-02-2027 10:00
+venue: Teatro Comunale
+city: Vicchio
+address: Piazella dei buoni, 1
 isPublic: true
 draft: false
 ---
