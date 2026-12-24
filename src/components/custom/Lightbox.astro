@@ -28,9 +28,7 @@ const imageData = JSON.stringify(
   aria-label="Galleria immagini"
 >
   <div class="flex h-full min-h-0 flex-col">
-    <header
-      class="relative z-10 grid shrink-0 grid-cols-[4rem_minmax(0,1fr)_4rem] items-start gap-2 px-4 pb-2 pt-3 md:grid-cols-[6rem_minmax(0,1fr)_6rem] md:px-8 md:pt-5"
-    >
+    <header class="relative z-10 grid shrink-0 grid-cols-[4rem_minmax(0,1fr)_4rem] items-start gap-2 px-4 pb-2 pt-3 md:grid-cols-[6rem_minmax(0,1fr)_6rem] md:px-8 md:pt-5">
       <p
         data-lightbox-counter
         class="pt-2 text-left text-[11px] font-medium uppercase tracking-[0.18em] text-foreground/65 tabular-nums md:text-xs"
@@ -41,13 +39,11 @@ const imageData = JSON.stringify(
         <h2
           data-lightbox-title
           class="truncate text-lg uppercase tracking-[0.04em] text-foreground sm:text-2xl md:text-4xl"
-        >
-        </h2>
+        ></h2>
         <p
           data-lightbox-subtitle
           class="mt-1 truncate text-[10px] font-medium uppercase tracking-[0.18em] text-primary-soft md:mt-2 md:text-sm"
-        >
-        </p>
+        ></p>
       </div>
       <button
         type="button"
@@ -136,9 +132,7 @@ const imageData = JSON.stringify(
     </div>
 
     <footer class="shrink-0 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-1">
-      <p
-        class="mb-1 hidden text-center text-[10px] uppercase tracking-[0.18em] text-muted-foreground md:block"
-      >
+      <p class="mb-1 hidden text-center text-[10px] uppercase tracking-[0.18em] text-muted-foreground md:block">
         ← → cambia · Esc chiudi
       </p>
       <div
@@ -146,8 +140,7 @@ const imageData = JSON.stringify(
         role="group"
         aria-label="Scegli immagine"
         class="lightbox-thumbs mx-auto flex w-fit max-w-full items-center gap-2 overflow-x-auto px-3 py-2 md:max-w-5xl md:gap-3"
-      >
-      </div>
+      ></div>
     </footer>
   </div>
 </dialog>

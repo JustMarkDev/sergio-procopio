@@ -32,13 +32,13 @@
     "@astrojs/sitemap": "^3.7.8",
     "@astrojs/vercel": "^12.0.2",
     "@tailwindcss/vite": "^4.3.5",
-    "tla": "3.0.0",
+    "tla": "0.0.22",
     "typescript": "6.0.3",
-    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.0",
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4000",
     "vite-plus": "1.11.0"
   },
   "overrides": {
-    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.0"
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4000"
   },
   "devEngines": {
     "packageManager": {
