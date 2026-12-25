@@ -13,7 +13,8 @@
     "test": "vp test run --config vitest.config.ts",
     "test:tear": "vp test run --config vitest.config.ts src/lib/accept-negotiation.test.ts",
     "test:e2e": "bash e2e/run.sh",
-    "formal": "tla \"verification/tla/*.tla.ts\" -noTE",
+    "formal": "vp run --cache formal:models",
+    "formal:models": "tla \"verification/tla/*.tla.ts\" -noTE",
     "prepare": "vp config"
   },
   "dependencies": {
