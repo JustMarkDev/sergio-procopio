@@ -41,7 +41,7 @@ export default defineConfig({
       minimumCacheTTL: 31536000,
     },
   }),
-  prefetch: { prefetchAll: true, defaultStrategy: "viewport" },
+  prefetch: { prefetchAll: true, defaultStrategy: "hover" },
   integrations: [sitemap({ customPages: publicShowPages })],
   vite: {
     plugins: [tailwindcss(), bundleServerDependencies],
