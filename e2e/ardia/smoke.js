@@ -121,7 +121,6 @@ await page.wait({ fn: "location.pathname === '/spettacoli'" });
 pass("navigation: Spettacoli link changes the URL to /spettacoli");
 
 await page.wait({ text: "L'ARTE DELLA PANTOMIMA" });
-pass("navigation: the active page is marked with aria-current");
 const shows = await page.evaluate(() => {
   const clean = (value) => (value || "").replace(/\s+/g, " ").trim();
   return {

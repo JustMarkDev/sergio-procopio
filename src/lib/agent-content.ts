@@ -122,47 +122,53 @@ export const showsMarkdown = (shows: readonly AgentShow[]) =>
     `Per una prenotazione, vai ai [contatti](${link("/contatti")}).`,
   ].join("\n\n");
 
-export const showMarkdown = (show: AgentShow) =>
-  [
+export const showMarkdown = (show: AgentShow) => {
+  const metadata = [
+    `- Categoria: ${show.category}`,
+    show.durata ? `- Durata: ${show.durata}` : null,
+    show.regia ? `- Regia: ${show.regia}` : null,
+    show.eta ? `- Età consigliata: ${show.eta}` : null,
+    show.produzione ? `- Produzione: ${show.produzione}` : null,
+    show.tecnico ? `- Tecnico: ${show.tecnico}` : null,
+    show.requisiti ? `- Requisiti: ${show.requisiti}` : null,
+    show.costo ? `- Costo: ${show.costo}` : null,
+  ].filter((line): line is string => line !== null);
+
+  return [
     `# ${show.title}`,
     `> ${show.description}`,
     "",
     "## Scheda dello spettacolo",
-    `- Categoria: ${show.category}`,
-    show.durata ? `- Durata: ${show.durata}` : "",
-    show.regia ? `- Regia: ${show.regia}` : "",
-    show.eta ? `- Età consigliata: ${show.eta}` : "",
-    show.produzione ? `- Produzione: ${show.produzione}` : "",
-    show.tecnico ? `- Tecnico: ${show.tecnico}` : "",
-    show.requisiti ? `- Requisiti: ${show.requisiti}` : "",
-    show.costo ? `- Costo: ${show.costo}` : "",
+    ...metadata,
     "",
     contentBody(show.body),
     "",
     `Per disponibilità e preventivi, apri i [contatti](${link("/contatti")}).`,
-  ]
-    .filter((line) => line !== "")
-    .join("\n");
+  ].join("\n");
+};
 
-export const courseMarkdown = (course: AgentCourse) =>
-  [
+export const courseMarkdown = (course: AgentCourse) => {
+  const metadata = [
+    course.docente ? `- Docente: ${course.docente}` : null,
+    course.destinatari ? `- Per chi: ${course.destinatari}` : null,
+    course.eta ? `- Età: ${course.eta}` : null,
+    course.durata ? `- Durata: ${course.durata}` : null,
+    course.sede ? `- Dove: ${course.sede}` : null,
+    course.costo ? `- Costo: ${course.costo}` : null,
+  ].filter((line): line is string => line !== null);
+
+  return [
     `# ${course.title}`,
     `> ${course.description}`,
     "",
     "## Informazioni sul corso",
-    course.docente ? `- Docente: ${course.docente}` : "",
-    course.destinatari ? `- Per chi: ${course.destinatari}` : "",
-    course.eta ? `- Età: ${course.eta}` : "",
-    course.durata ? `- Durata: ${course.durata}` : "",
-    course.sede ? `- Dove: ${course.sede}` : "",
-    course.costo ? `- Costo: ${course.costo}` : "",
+    ...metadata,
     "",
     contentBody(course.body),
     "",
     `Per organizzare il corso, apri i [contatti](${link("/contatti")}).`,
-  ]
-    .filter((line) => line !== "")
-    .join("\n");
+  ].join("\n");
+};
 
 export const galleryMarkdown = (shows: readonly AgentGalleryShow[]) =>
   [
@@ -247,8 +253,7 @@ export const privacyMarkdown = () =>
   ].join("\n");
 
 export const notFoundMarkdown = (pathname: string) => {
-  const path = pathname.startsWith("/") ? pathname : `/${pathname || ""}`;
-  const standard = generateNotFoundMarkdown(path || "/", {
+  const standard = generateNotFoundMarkdown(pathname, {
     baseUrl: SITE_URL,
     sitemapUrl: "/sitemap.md",
     indexUrl: "/llms.txt",

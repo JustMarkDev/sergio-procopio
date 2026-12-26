@@ -1,13 +1,8 @@
 ---
-interface Props {
-  id?: string;
-}
-
-const { id = "contact-page-heading" } = Astro.props;
 const words = ["scuola", "parrocchia", "associazione"];
 ---
 
-<h1 id={id} class="text-[clamp(1.5rem,3vw,2.9rem)] uppercase leading-[0.98]">
+<h1 id="contact-page-heading" class="text-[clamp(1.5rem,3vw,2.9rem)] uppercase leading-[0.98]">
   <span class="sr-only">Porta l'emozione nella tua scuola, parrocchia o associazione.</span>
   <span aria-hidden="true">
     <span class="block">Porta l'emozione</span>
@@ -47,9 +42,7 @@ const words = ["scuola", "parrocchia", "associazione"];
 </style>
 
 <script>
-  type RotatingWords = HTMLElement & { dataset: { bound?: string } };
-
-  function initRotatingWords(root: RotatingWords) {
+  function initRotatingWords(root: HTMLElement) {
     if (root.dataset.bound) return;
     root.dataset.bound = "true";
 
@@ -98,14 +91,11 @@ const words = ["scuola", "parrocchia", "associazione"];
   }
 
   const initAll = () => {
-    for (const root of document.querySelectorAll<RotatingWords>("[data-rotating-words]")) {
+    for (const root of document.querySelectorAll<HTMLElement>("[data-rotating-words]")) {
       initRotatingWords(root);
     }
   };
 
-  if (!document.documentElement.dataset.contactHeadingReady) {
-    document.documentElement.dataset.contactHeadingReady = "true";
-    initAll();
-    document.addEventListener("astro:page-load", initAll);
-  }
+  initAll();
+  document.addEventListener("astro:page-load", initAll);
 </script>

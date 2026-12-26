@@ -1,5 +1,4 @@
 ---
-import { splitEventsByDate } from "../../lib/calendar-dates";
 import UpcomingDates from "./UpcomingDates.astro";
 
 interface Props {
@@ -12,20 +11,12 @@ const { events, contactLabel = "Scrivici per informazioni" } = Astro.props;
 const notes = Astro.props.notes.filter((note): note is { label: string; value: string } =>
   Boolean(note.value),
 );
-const hasDates = splitEventsByDate(events).upcomingEvents.length > 0;
 ---
 
 <div class="mt-16 grid gap-12 border-t border-border pt-10 lg:mt-24 lg:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] lg:gap-0">
   <h2 class="text-xs font-medium uppercase tracking-[0.24em] text-primary-soft">Informazioni</h2>
   <div class="grid gap-12 md:grid-cols-2 lg:pl-16">
-    <div class="[&>div]:mt-0 [&>div]:border-0 [&>div]:pt-0">
-      <UpcomingDates events={events} />
-      {!hasDates && (
-        <p class="text-sm font-light text-muted-foreground">
-          Nessuna data in programma al momento.
-        </p>
-      )}
-    </div>
+    <UpcomingDates events={events} />
     <div>
       {notes.length > 0 && (
         <dl class="space-y-5">

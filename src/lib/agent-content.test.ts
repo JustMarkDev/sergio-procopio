@@ -5,7 +5,6 @@ import {
   calendarMarkdown,
   contactMarkdown,
   homepageMarkdown,
-  notFoundMarkdown,
   privacyMarkdown,
   showMarkdown,
 } from "./agent-content";
@@ -154,18 +153,6 @@ describe("agent content", () => {
     expect(markdown).toContain("https://sergioprocopio.it/contatti");
     expect(markdown).toContain("https://sergioprocopio.it/contact");
     expect(markdown).toContain("https://sergioprocopio.it/privacy");
-  });
-
-  it("points a missing path to the sitemap and agent guide", () => {
-    const markdown = notFoundMarkdown("/missing");
-
-    expect(markdown).toContain("# Page Not Found");
-    expect(markdown).toContain("`/missing`");
-    expect(markdown).toContain("https://sergioprocopio.it/llms.txt");
-    expect(markdown).toContain("https://sergioprocopio.it/sitemap.md");
-    expect(markdown).toContain("https://sergioprocopio.it/sitemap.xml");
-    expect(markdown).toContain("https://sergioprocopio.it/about");
-    expect(markdown).toContain("https://sergioprocopio.it/contact");
   });
 
   it("labels calendar dates as shows or course dates", () => {

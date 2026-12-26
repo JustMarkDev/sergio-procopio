@@ -4,7 +4,6 @@ import { SITE_TITLE, SITE_DESCRIPTION, SITE_URL } from "../consts";
 interface Props {
   title?: string;
   description?: string;
-  image?: string;
   canonicalPath?: string;
   noindex?: boolean;
   alternates?: { hreflang: string; href: string }[];
@@ -13,7 +12,6 @@ interface Props {
 const {
   title = SITE_TITLE,
   description = SITE_DESCRIPTION,
-  image = "/og-image.jpg",
   canonicalPath = Astro.routePattern,
   noindex = false,
   alternates = [],
@@ -22,7 +20,7 @@ const {
 const site = new URL(SITE_URL);
 const normalizedPath = canonicalPath === "/" ? "/" : canonicalPath.replace(/\/$/, "");
 const canonicalURL = new URL(normalizedPath, site);
-const imageURL = new URL(image, site);
+const imageURL = new URL("/og-image.jpg", site);
 ---
 
 <meta charset="utf-8" />

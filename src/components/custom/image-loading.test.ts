@@ -14,7 +14,6 @@ const image = {
   alt: "Show photograph",
   title: "Show",
   subtitle: "Scene",
-  showId: "show",
   width: 1000,
   height: 1333,
 };
@@ -72,7 +71,6 @@ describe("server-rendered image loading", () => {
         {
           id: "show",
           title: "Show",
-          category: "Theatre",
           description: "Description",
           image: {
             src: "/card.webp",
@@ -84,7 +82,6 @@ describe("server-rendered image loading", () => {
         {
           id: "second",
           title: "Second",
-          category: "Theatre",
           description: "Second description",
           image: {
             src: "/second.webp",

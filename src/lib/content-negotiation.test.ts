@@ -1,14 +1,13 @@
+import { shouldServeMarkdown } from "@vercel/agent-readability";
 import { describe, expect, it } from "vite-plus/test";
 import {
   addVary,
   documentCacheControl,
-  documentMarkdownDecision,
   isDocumentPath,
   markdownEndpointPath,
   markdownResponse,
   notAcceptableResponse,
   preferredMediaType,
-  shouldServeDocumentMarkdown,
 } from "./content-negotiation";
 
 const requestWith = (headers: Record<string, string | null>) => ({
@@ -55,35 +54,35 @@ describe("preferredMediaType", () => {
   });
 });
 
-describe("shouldServeDocumentMarkdown", () => {
+describe("shouldServeMarkdown", () => {
   it("serves Markdown for known AI agents when Accept does not prefer HTML", () => {
     expect(
-      shouldServeDocumentMarkdown(requestWith({ "user-agent": "ClaudeBot/1.0", accept: "*/*" })),
+      shouldServeMarkdown(requestWith({ "user-agent": "ClaudeBot/1.0", accept: "*/*" })).serve,
     ).toBe(true);
-    expect(shouldServeDocumentMarkdown(requestWith({ "user-agent": "GPTBot", accept: null }))).toBe(
+    expect(shouldServeMarkdown(requestWith({ "user-agent": "GPTBot", accept: null })).serve).toBe(
       true,
     );
   });
 
   it("still honors an explicit HTML preference from an agent", () => {
     expect(
-      shouldServeDocumentMarkdown(
+      shouldServeMarkdown(
         requestWith({
           "user-agent": "ClaudeBot/1.0",
           accept: "text/html,application/xhtml+xml",
         }),
-      ),
+      ).serve,
     ).toBe(false);
   });
 
   it("serves Markdown when Accept explicitly prefers it", () => {
     expect(
-      shouldServeDocumentMarkdown(
+      shouldServeMarkdown(
         requestWith({
           "user-agent": "Mozilla/5.0",
           accept: "text/markdown",
         }),
-      ),
+      ).serve,
     ).toBe(true);
   });
 });
@@ -139,14 +138,14 @@ describe("response headers", () => {
 
 describe("documentCacheControl", () => {
   it("keeps agent-only Markdown out of the shared cache", () => {
-    const agent = documentMarkdownDecision(requestWith({ "user-agent": "GPTBot", accept: "*/*" }));
+    const agent = shouldServeMarkdown(requestWith({ "user-agent": "GPTBot", accept: "*/*" }));
     expect(documentCacheControl(agent, "/")).toBe("private, no-store");
     expect(documentCacheControl(agent, "/biografia")).toBe("private, no-store");
   });
 
   it("lets the CDN cache HTML and explicit Accept: text/markdown", () => {
-    const html = documentMarkdownDecision(requestWith({ accept: "text/html" }));
-    const markdown = documentMarkdownDecision(requestWith({ accept: "text/markdown" }));
+    const html = shouldServeMarkdown(requestWith({ accept: "text/html" }));
+    const markdown = shouldServeMarkdown(requestWith({ accept: "text/markdown" }));
     expect(documentCacheControl(html, "/")).toContain("s-maxage=300,");
     expect(documentCacheControl(markdown, "/")).toContain("s-maxage=300,");
   });
@@ -154,7 +153,7 @@ describe("documentCacheControl", () => {
   it.each(["/", "/calendario", "/corso-di-teatro", "/spettacoli/comico", "/pagina-nuova"])(
     "keeps the short lifetime on %s",
     (pathname) => {
-      const html = documentMarkdownDecision(requestWith({ accept: "text/html" }));
+      const html = shouldServeMarkdown(requestWith({ accept: "text/html" }));
       expect(documentCacheControl(html, pathname)).toContain("s-maxage=300,");
     },
   );
@@ -170,8 +169,8 @@ describe("documentCacheControl", () => {
     "/spettacoli",
     "/spettacoli/",
   ])("caches %s for a day because it lists no dates", (pathname) => {
-    const html = documentMarkdownDecision(requestWith({ accept: "text/html" }));
-    const markdown = documentMarkdownDecision(requestWith({ accept: "text/markdown" }));
+    const html = shouldServeMarkdown(requestWith({ accept: "text/html" }));
+    const markdown = shouldServeMarkdown(requestWith({ accept: "text/markdown" }));
     expect(documentCacheControl(html, pathname)).toContain("s-maxage=86400,");
     expect(documentCacheControl(markdown, pathname)).toContain("s-maxage=86400,");
   });

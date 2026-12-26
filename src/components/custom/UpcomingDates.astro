@@ -10,10 +10,9 @@ interface Props {
       city: string;
     };
   }[];
-  limit?: number;
 }
 
-const { events, limit = 4 } = Astro.props;
+const { events } = Astro.props;
 
 const { upcomingEvents } = splitEventsByDate(events);
 
@@ -25,11 +24,11 @@ const eventDateFormatter = new Intl.DateTimeFormat("it-IT", {
 });
 ---
 
-{upcomingEvents.length > 0 && (
-  <div class="mt-10 border-t border-border pt-8">
+{upcomingEvents.length > 0 ? (
+  <div class="pt-8">
     <h2 class="mb-4 text-[11px] uppercase tracking-[0.2em] text-muted-foreground">Prossime date</h2>
     <ul class="space-y-4">
-      {upcomingEvents.slice(0, limit).map((event) => (
+      {upcomingEvents.slice(0, 4).map((event) => (
         <li>
           <div class="text-sm font-medium capitalize text-primary-soft">
             {eventDateFormatter.format(event.data.date)}
@@ -48,4 +47,6 @@ const eventDateFormatter = new Intl.DateTimeFormat("it-IT", {
       Vedi il calendario
     </a>
   </div>
+) : (
+  <p class="text-sm font-light text-muted-foreground">Nessuna data in programma al momento.</p>
 )}

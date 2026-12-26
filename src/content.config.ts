@@ -5,71 +5,27 @@ import { COURSE_DEFAULT_TITLE } from "./consts";
 import { createGoogleMapsSearchUrl } from "./lib/google-maps";
 import { normalizeEventAddress, normalizeEventLabel } from "./lib/text-normalization";
 
-const parseEventDateTime = (dateValue: unknown, timeValue?: string) => {
-  if (timeValue && !/^([01]\d|2[0-3]):[0-5]\d$/.test(timeValue)) {
+const parseEventDateTime = (value: string) => {
+  const match = value.match(/^(\d{2})-(\d{2})-(\d{4})\s+([01]\d|2[0-3]):([0-5]\d)$/);
+
+  if (!match) return null;
+
+  const [, day, month, year, hour, minute] = match;
+  const date = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
+
+  if (
+    date.getUTCFullYear() !== Number(year) ||
+    date.getUTCMonth() !== Number(month) - 1 ||
+    date.getUTCDate() !== Number(day)
+  ) {
     return null;
   }
 
-  if (typeof dateValue === "string") {
-    const dayMonthYearTime = dateValue.match(
-      /^(\d{2})-(\d{2})-(\d{4})\s+([01]\d|2[0-3]):([0-5]\d)$/,
-    );
-
-    if (dayMonthYearTime) {
-      const [, day, month, year, hour, minute] = dayMonthYearTime;
-
-      return {
-        date: new Date(Date.UTC(Number(year), Number(month) - 1, Number(day))),
-        time: `${hour}:${minute}`,
-      };
-    }
-
-    const dayMonthYear = dateValue.match(/^(\d{2})-(\d{2})-(\d{4})$/);
-
-    if (dayMonthYear && timeValue) {
-      const [, day, month, year] = dayMonthYear;
-
-      return {
-        date: new Date(Date.UTC(Number(year), Number(month) - 1, Number(day))),
-        time: timeValue,
-      };
-    }
-
-    const yearMonthDay = dateValue.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-
-    if (yearMonthDay && timeValue) {
-      const [, year, month, day] = yearMonthDay;
-
-      return {
-        date: new Date(Date.UTC(Number(year), Number(month) - 1, Number(day))),
-        time: timeValue,
-      };
-    }
-  }
-
-  if (dateValue instanceof Date && !Number.isNaN(dateValue.getTime())) {
-    return {
-      date: new Date(
-        Date.UTC(dateValue.getUTCFullYear(), dateValue.getUTCMonth(), dateValue.getUTCDate()),
-      ),
-      time:
-        timeValue ??
-        dateValue.toLocaleTimeString("it-IT", {
-          hour: "2-digit",
-          minute: "2-digit",
-          hour12: false,
-          timeZone: "UTC",
-        }),
-    };
-  }
-
-  return null;
+  return {
+    date,
+    time: `${hour}:${minute}`,
+  };
 };
-
-const eventTimeSchema = z
-  .string()
-  .regex(/^([01]\d|2[0-3]):[0-5]\d$/)
-  .optional();
 
 const eventLabelSchema = z.string().transform(normalizeEventLabel);
 const eventAddressSchema = z.string().transform(normalizeEventAddress);
@@ -99,8 +55,7 @@ const spettacoliCollection = defineCollection({
 });
 
 const eventFields = {
-  date: z.union([z.string(), z.date()]),
-  time: eventTimeSchema,
+  date: z.string(),
   venue: eventLabelSchema,
   city: eventLabelSchema,
   address: eventAddressSchema,
@@ -109,8 +64,7 @@ const eventFields = {
 };
 
 type EventInput = {
-  date: string | Date;
-  time?: string;
+  date: string;
   venue: string;
   city: string;
   address: string;
@@ -121,7 +75,7 @@ const withEventDateTime = <TEvent extends EventInput>(
   ctx: z.RefinementCtx,
   name: string,
 ) => {
-  const dateTime = parseEventDateTime(event.date, event.time);
+  const dateTime = parseEventDateTime(event.date);
 
   if (!dateTime) {
     ctx.addIssue({
@@ -138,7 +92,6 @@ const withEventDateTime = <TEvent extends EventInput>(
     date: dateTime.date,
     time: dateTime.time,
     name,
-    title: `${name} al ${event.venue}`,
     googleMapsUrl: createGoogleMapsSearchUrl(event.address, event.city),
   };
 };

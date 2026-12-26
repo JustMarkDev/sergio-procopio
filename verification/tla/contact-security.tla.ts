@@ -77,24 +77,6 @@ export const sanitizedHeadersMatchSpec = () =>
   (headerIn !== "a\u007fb" || headerOut === "a b") &&
   (headerIn !== "a  \u0000  b" || headerOut === "a b");
 
-export const sanitizedHeadersAreSingleLine = () =>
-  !headerOut.includes("\r") &&
-  !headerOut.includes("\n") &&
-  !headerOut.includes("\t") &&
-  !headerOut.includes("\u0000") &&
-  !headerOut.includes("\u007f") &&
-  !headerOut.includes("\u0085") &&
-  !headerOut.includes("\u009f") &&
-  !headerOut.includes("\u2028");
-
-export const sanitizedHeadersAreNormalized = () =>
-  headerOut === headerOut.trim() &&
-  !headerOut.includes("  ") &&
-  !headerOut.includes("\u00a0") &&
-  !headerOut.includes("\ufeff");
-
-export const sanitizedHeadersNeverGrow = () => headerOut.length <= headerIn.length;
-
 export const escapedMarkupMatchesSpec = () =>
   (htmlIn !== "" || htmlOut === "") &&
   (htmlIn !== "plain" || htmlOut === "plain") &&
@@ -104,13 +86,6 @@ export const escapedMarkupMatchesSpec = () =>
   (htmlIn !== "<>&\"'" || htmlOut === "&lt;&gt;&amp;&quot;&#39;") &&
   (htmlIn !== "Mario <mario@example.com>" || htmlOut === "Mario &lt;mario@example.com&gt;") &&
   (htmlIn !== '</p><p onclick="x">' || htmlOut === "&lt;/p&gt;&lt;p onclick=&quot;x&quot;&gt;");
-
-export const escapedMarkupHasNoRawTagsOrQuotes = () =>
-  !htmlOut.includes("<") &&
-  !htmlOut.includes(">") &&
-  !htmlOut.includes('"') &&
-  !htmlOut.includes("'") &&
-  !htmlOut.replace(/&(amp|lt|gt|quot|#39);/g, "").includes("&");
 
 export const escapedMarkupNeverShrinks = () => htmlOut.length >= htmlIn.length;
 

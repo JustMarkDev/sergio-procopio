@@ -9,49 +9,34 @@ export interface LightboxImage {
 }
 
 export interface GalleryImage extends LightboxImage {
-  showId: string;
   gridSrc: string;
   originalSrc: string;
 }
 
 const CLOSE_MS = 250;
 
-type LightboxScope = HTMLElement & { dataset: { lightboxBound?: string } };
-
-let swapCleanupBound = false;
-
-function bindSwapCleanup() {
-  if (swapCleanupBound) return;
-  swapCleanupBound = true;
-  document.addEventListener("astro:before-swap", () => {
-    for (const dialog of document.querySelectorAll<HTMLDialogElement>(
-      "dialog[data-lightbox][open]",
-    )) {
-      dialog.close();
-    }
-  });
-}
+document.addEventListener("astro:before-swap", () => {
+  for (const dialog of document.querySelectorAll<HTMLDialogElement>(
+    "dialog[data-lightbox][open]",
+  )) {
+    dialog.close();
+  }
+});
 
 export function initLightboxes() {
-  bindSwapCleanup();
-  for (const scope of document.querySelectorAll<LightboxScope>("[data-lightbox-scope]")) {
+  for (const scope of document.querySelectorAll<HTMLElement>("[data-lightbox-scope]")) {
     initLightbox(scope);
   }
 }
 
-function initLightbox(scope: LightboxScope) {
+function initLightbox(scope: HTMLElement) {
   if (scope.dataset.lightboxBound) return;
 
   const dialog = scope.querySelector<HTMLDialogElement>("dialog[data-lightbox]");
   if (!dialog) return;
 
   const data = scope.querySelector<HTMLScriptElement>("script[data-lightbox-images]");
-  let images: LightboxImage[] = [];
-  try {
-    images = data?.textContent ? (JSON.parse(data.textContent) as LightboxImage[]) : [];
-  } catch {
-    return;
-  }
+  const images: LightboxImage[] = JSON.parse(data?.textContent ?? "[]");
   if (images.length === 0) return;
 
   const title = dialog.querySelector<HTMLElement>("[data-lightbox-title]");
@@ -82,8 +67,6 @@ function initLightbox(scope: LightboxScope) {
   let closeTimer: number | undefined;
   let openFrame: number | undefined;
   let shownIndex = -1;
-
-  if (images.length < 2) dialog.dataset.single = "true";
 
   const notifyClosed = () => {
     if (closedNotified) return;
@@ -124,7 +107,6 @@ function initLightbox(scope: LightboxScope) {
 
   const preload = (index: number) => {
     const item = images[(index + images.length) % images.length];
-    if (!item) return;
     const preloadImage = new Image();
     preloadImage.src = item.src;
   };
@@ -139,7 +121,6 @@ function initLightbox(scope: LightboxScope) {
   const show = (index: number) => {
     current = (index + images.length) % images.length;
     const item = images[current];
-    if (!item) return;
 
     const thumb = thumbs[current];
     if (current === shownIndex) {

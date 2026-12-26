@@ -19,8 +19,7 @@ export const server = {
         });
       }
 
-      const apiKey =
-        import.meta.env.NIGHTMAIL_API_KEY || (globalThis as any).process?.env?.NIGHTMAIL_API_KEY;
+      const apiKey = import.meta.env.NIGHTMAIL_API_KEY || process.env.NIGHTMAIL_API_KEY;
 
       if (!apiKey) {
         console.error("Errore: NIGHTMAIL_API_KEY non trovata nell'ambiente.");

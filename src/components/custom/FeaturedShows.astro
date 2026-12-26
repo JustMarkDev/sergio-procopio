@@ -2,9 +2,7 @@
 interface Show {
   id: string;
   title: string;
-  category: string;
   description: string;
-  durata?: string;
   image?: {
     src: string;
     srcSet: string;
@@ -98,9 +96,7 @@ const BLANK_IMAGE =
 <script>
   const AUTOPLAY_MS = 4500;
 
-  type FeaturedSection = HTMLElement & { dataset: { bound?: string } };
-
-  function initFeaturedShows(section: FeaturedSection) {
+  function initFeaturedShows(section: HTMLElement) {
     if (section.dataset.bound) return;
     section.dataset.bound = "true";
 
@@ -184,41 +180,10 @@ const BLANK_IMAGE =
     }
 
     const canHover = window.matchMedia("(hover: hover)").matches;
-    let warmHandle: number | undefined;
-    let warmKind: "idle" | "timeout" | undefined;
-    let warmScheduled = false;
     let warmObserver: IntersectionObserver | undefined;
 
-    const cancelWarm = () => {
-      if (warmHandle === undefined) return;
-      if (warmKind === "idle" && typeof window.cancelIdleCallback === "function") {
-        window.cancelIdleCallback(warmHandle);
-      } else {
-        window.clearTimeout(warmHandle);
-      }
-      warmHandle = undefined;
-      warmKind = undefined;
-      warmScheduled = false;
-    };
-
     const warm = () => {
-      warmHandle = undefined;
-      warmKind = undefined;
-      warmScheduled = false;
-      if (!section.isConnected) return;
-      imagesByIndex.forEach((_, index) => load(index));
-    };
-
-    const scheduleWarm = () => {
-      if (warmScheduled || !section.isConnected) return;
-      warmScheduled = true;
-      if (typeof window.requestIdleCallback === "function") {
-        warmKind = "idle";
-        warmHandle = window.requestIdleCallback(warm, { timeout: 3000 });
-      } else {
-        warmKind = "timeout";
-        warmHandle = window.setTimeout(warm, 1500);
-      }
+      if (section.isConnected) imagesByIndex.forEach((_, index) => load(index));
     };
 
     if (canHover) {
@@ -227,7 +192,11 @@ const BLANK_IMAGE =
           if (!entry.isIntersecting) return;
           warmObserver?.disconnect();
           warmObserver = undefined;
-          scheduleWarm();
+          if (typeof window.requestIdleCallback === "function") {
+            window.requestIdleCallback(warm, { timeout: 3000 });
+          } else {
+            window.setTimeout(warm, 1500);
+          }
         },
         { rootMargin: "200px 0px" },
       );
@@ -254,7 +223,6 @@ const BLANK_IMAGE =
       "astro:before-swap",
       () => {
         window.clearTimeout(timer);
-        cancelWarm();
         observer?.disconnect();
         warmObserver?.disconnect();
       },
@@ -263,14 +231,11 @@ const BLANK_IMAGE =
   }
 
   const initAll = () => {
-    for (const section of document.querySelectorAll<FeaturedSection>("[data-featured-shows]")) {
+    for (const section of document.querySelectorAll<HTMLElement>("[data-featured-shows]")) {
       initFeaturedShows(section);
     }
   };
 
-  if (!document.documentElement.dataset.featuredShowsReady) {
-    document.documentElement.dataset.featuredShowsReady = "true";
-    initAll();
-    document.addEventListener("astro:page-load", initAll);
-  }
+  initAll();
+  document.addEventListener("astro:page-load", initAll);
 </script>

@@ -1,5 +1,5 @@
 import type { APIRoute } from "astro";
-import { getCollection, getEntry } from "astro:content";
+import { getCollection, getEntry, type CollectionEntry } from "astro:content";
 import {
   biographyMarkdown,
   calendarMarkdown,
@@ -15,27 +15,19 @@ import {
 } from "../../../lib/agent-content";
 import { markdownResponse } from "../../../lib/content-negotiation";
 import { COURSE_PATH } from "../../../consts";
+import { splitEventsByDate } from "../../../lib/calendar-dates";
 import { getCalendarEvents } from "../../../lib/events";
 
 const normalizePath = (path: string | undefined) => (path ?? "").replace(/^\/+|\/+$/g, "");
 
+const toAgentShow = (show: CollectionEntry<"spettacoli">) => ({
+  ...show.data,
+  id: show.id,
+  body: show.body,
+});
+
 const publicShows = async () =>
-  (await getCollection("spettacoli"))
-    .filter((show) => !show.data.draft)
-    .map((show) => ({
-      id: show.id,
-      title: show.data.title,
-      description: show.data.description,
-      category: show.data.category,
-      durata: show.data.durata,
-      regia: show.data.regia,
-      eta: show.data.eta,
-      produzione: show.data.produzione,
-      tecnico: show.data.tecnico,
-      requisiti: show.data.requisiti,
-      costo: show.data.costo,
-      body: show.body,
-    }));
+  (await getCollection("spettacoli")).filter((show) => !show.data.draft).map(toAgentShow);
 
 const publicEvents = async (): Promise<AgentEvent[]> =>
   (await getCalendarEvents()).map(({ kind, data }) => ({
@@ -62,9 +54,7 @@ export const GET: APIRoute = async ({ params, url }) => {
       return markdownResponse(
         biographyMarkdown(
           {
-            title: biography.data.title,
-            description: biography.data.description,
-            quote: biography.data.quote,
+            ...biography.data,
             body: biography.body,
           },
           path === "about" ? "About Sergio Procopio" : undefined,
@@ -82,22 +72,7 @@ export const GET: APIRoute = async ({ params, url }) => {
     const show = await getEntry("spettacoli", slug);
 
     if (show && !show.data.draft) {
-      return markdownResponse(
-        showMarkdown({
-          id: show.id,
-          title: show.data.title,
-          description: show.data.description,
-          category: show.data.category,
-          durata: show.data.durata,
-          regia: show.data.regia,
-          eta: show.data.eta,
-          produzione: show.data.produzione,
-          tecnico: show.data.tecnico,
-          requisiti: show.data.requisiti,
-          costo: show.data.costo,
-          body: show.body,
-        }),
-      );
+      return markdownResponse(showMarkdown(toAgentShow(show)));
     }
   }
 
@@ -107,14 +82,7 @@ export const GET: APIRoute = async ({ params, url }) => {
     if (corso) {
       return markdownResponse(
         courseMarkdown({
-          title: corso.data.title,
-          description: corso.data.description,
-          docente: corso.data.docente,
-          destinatari: corso.data.destinatari,
-          eta: corso.data.eta,
-          durata: corso.data.durata,
-          sede: corso.data.sede,
-          costo: corso.data.costo,
+          ...corso.data,
           body: corso.body,
         }),
       );
@@ -134,7 +102,11 @@ export const GET: APIRoute = async ({ params, url }) => {
   }
 
   if (path === "calendario") {
-    return markdownResponse(calendarMarkdown(await publicEvents()));
+    const events = await publicEvents();
+    const { upcomingEvents } = splitEventsByDate(
+      events.map((event) => ({ event, data: { date: event.date } })),
+    );
+    return markdownResponse(calendarMarkdown(upcomingEvents.map(({ event }) => event)));
   }
 
   if (path === "contatti") {

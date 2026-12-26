@@ -33,8 +33,7 @@ export function isRateLimited(key: string, now = Date.now()) {
   const limited = recent.length >= RATE_LIMIT_MAX;
 
   if (!limited) recent.push(now);
-  if (recent.length === 0) recentSubmissions.delete(key);
-  else recentSubmissions.set(key, recent);
+  recentSubmissions.set(key, recent);
 
   for (const [other, times] of recentSubmissions) {
     if (now - times[times.length - 1] >= RATE_LIMIT_WINDOW_MS) recentSubmissions.delete(other);

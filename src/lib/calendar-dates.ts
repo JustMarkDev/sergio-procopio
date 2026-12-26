@@ -1,4 +1,4 @@
-export type CalendarDateEvent = {
+type CalendarDateEvent = {
   data: {
     date: Date;
   };
@@ -11,7 +11,7 @@ const romeDateFormatter = new Intl.DateTimeFormat("en-CA", {
   day: "2-digit",
 });
 
-export function getRomeDateKey(date: Date) {
+function getRomeDateKey(date: Date) {
   const parts = romeDateFormatter.formatToParts(date);
   const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
 

@@ -1,4 +1,18 @@
 import { getImage } from "astro:assets";
+import { getImageTitleFromPath } from "./show-assets";
+
+export function showGalleryImages(show: {
+  data: { title: string; galleryImages: ImageMetadata[] };
+}) {
+  return show.data.galleryImages.map((image, index) => ({
+    src: image,
+    alt: `${show.data.title} - immagine ${index + 1}`,
+    title: show.data.title,
+    subtitle: getImageTitleFromPath(image.src) || `immagine ${index + 1}`,
+    width: image.width,
+    height: image.height,
+  }));
+}
 
 export async function optimizeGalleryImages<T extends { src: ImageMetadata }>(images: T[]) {
   const unique = [...new Map(images.map((image) => [image.src.src, image])).values()];

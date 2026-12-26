@@ -30,14 +30,13 @@ const notes = [
   { label: "Costo", value: show.data.costo },
 ];
 
-const site = new URL(SITE_URL);
 const courseSchema = {
   "@context": "https://schema.org",
   "@type": "Course",
   name: show.data.title,
   description: show.data.description,
-  image: show.data.image ? new URL(show.data.image.src, site).toString() : undefined,
-  url: new URL(COURSE_PATH, site).toString(),
+  image: show.data.image ? new URL(show.data.image.src, SITE_URL).toString() : undefined,
+  url: new URL(COURSE_PATH, SITE_URL).toString(),
   provider: {
     "@type": "Person",
     name: show.data.docente,

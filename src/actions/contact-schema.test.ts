@@ -4,8 +4,8 @@ import {
   CONTACT_MESSAGE_MAX_LENGTH,
   CONTACT_NAME_MAX_LENGTH,
   CONTACT_SUBJECT_MAX_LENGTH,
-  contactFormSchema,
-} from "./contact-schema";
+} from "./contact-limits";
+import { contactFormSchema } from "./contact-schema";
 
 describe("contactFormSchema", () => {
   it("accepts valid minimal input", () => {

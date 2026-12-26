@@ -39,9 +39,7 @@ const featuredShows = await Promise.all(
       return {
         id: show.id,
         title: show.data.title,
-        category: show.data.category,
         description: show.data.description,
-        durata: show.data.durata,
         image: image
           ? {
               src: image.src,

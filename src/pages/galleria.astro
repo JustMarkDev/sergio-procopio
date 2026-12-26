@@ -2,24 +2,13 @@
 import Layout from "../layouts/Layout.astro";
 import { getCollection } from "astro:content";
 import GalleryView from "../components/custom/GalleryView.astro";
-import { getImageTitleFromPath } from "../lib/show-assets";
-import { optimizeGalleryImages } from "../lib/gallery-images";
+import { optimizeGalleryImages, showGalleryImages } from "../lib/gallery-images";
 
 const spettacoli = await getCollection("spettacoli");
 
 const galleryImagesFromShows = spettacoli
   .filter((show) => !show.data.draft)
-  .flatMap((show) =>
-    show.data.galleryImages.map((image, index) => ({
-      src: image,
-      alt: `${show.data.title} - immagine ${index + 1}`,
-      showId: show.id,
-      title: show.data.title,
-      subtitle: getImageTitleFromPath(image.src) || `immagine ${index + 1}`,
-      width: image.width,
-      height: image.height,
-    })),
-  );
+  .flatMap((show) => showGalleryImages(show));
 
 const galleryImages = await optimizeGalleryImages(galleryImagesFromShows);
 ---

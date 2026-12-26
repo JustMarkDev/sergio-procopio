@@ -1,12 +1,13 @@
 ---
 import type { LightboxImage } from "../../lib/lightbox";
+import { jsonLd } from "../../lib/json-ld";
 
 interface Props {
   images: LightboxImage[];
 }
 
 const { images } = Astro.props;
-const imageData = JSON.stringify(
+const imageData = jsonLd(
   images.map(({ src, thumbSrc, alt, title, subtitle, width, height }) => ({
     src,
     thumbSrc,
@@ -16,7 +17,7 @@ const imageData = JSON.stringify(
     width,
     height,
   })),
-).replace(/</g, "\\u003c");
+);
 ---
 
 <script type="application/json" data-lightbox-images set:html={imageData} />
@@ -186,9 +187,6 @@ const imageData = JSON.stringify(
 <script>
   import { initLightboxes } from "../../lib/lightbox";
 
-  if (!document.documentElement.dataset.lightboxReady) {
-    document.documentElement.dataset.lightboxReady = "true";
-    initLightboxes();
-    document.addEventListener("astro:page-load", initLightboxes);
-  }
+  initLightboxes();
+  document.addEventListener("astro:page-load", initLightboxes);
 </script>

@@ -2,12 +2,12 @@ import { createClient } from "@nightmail/sdk/client";
 import { sendEmail } from "@nightmail/sdk";
 import { escapeHtml, sanitizeEmailHeader } from "./contact-security";
 
-export const NIGHTMAIL_BASE_URL = "https://nightmail.dev";
-export const CONTACT_FROM = "sito@sergioprocopio.it";
-export const CONTACT_FROM_NAME = "Sito Web";
-export const CONTACT_TO = "info@sergioprocopio.it";
+const NIGHTMAIL_BASE_URL = "https://nightmail.dev";
+const CONTACT_FROM = "sito@sergioprocopio.it";
+const CONTACT_FROM_NAME = "Sito Web";
+const CONTACT_TO = "info@sergioprocopio.it";
 
-export type ContactMessage = {
+type ContactMessage = {
   nome: string;
   email: string;
   oggetto?: string;

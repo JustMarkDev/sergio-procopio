@@ -136,8 +136,4 @@ if ! "$ARDIA_BIN" browse script e2e/ardia/smoke.js --timeout 120s; then
   exit 1
 fi
 
-AGENT_BROWSER_SESSION="$SESSION" "$ARDIA_BIN" browse tab close "$TAB_ID" >/dev/null
-TAB_ID=""
-TAB_OPENED=""
-
 echo "✓ Ardia E2E smoke test passed."

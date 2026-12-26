@@ -21,20 +21,10 @@
   --color-primary-foreground: var(--primary-foreground);
 
   --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
 
-  --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
 
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-
   --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
 }
 
 @layer base {
@@ -42,31 +32,16 @@
     --background: #070a11;
     --foreground: #e9e7e2;
 
-    --card: #070a11;
-    --card-foreground: #e9e7e2;
-
-    --popover: #070a11;
-    --popover-foreground: #e9e7e2;
-
     --primary: #2b4c9b;
     --primary-hover: #3a5fb8;
     --primary-soft: #8ea6e0;
     --primary-foreground: #e9e7e2;
 
     --secondary: #11151f;
-    --secondary-foreground: #e9e7e2;
 
-    --muted: #11151f;
     --muted-foreground: #8e929b;
 
-    --accent: #11151f;
-    --accent-foreground: #e9e7e2;
-
-    --destructive: #7f1d1d;
-    --destructive-foreground: #e9e7e2;
-
     --border: rgb(233 231 226 / 15%);
-    --input: rgb(233 231 226 / 15%);
     --ring: #8ea6e0;
   }
 }
@@ -101,9 +76,6 @@
     -webkit-tap-highlight-color: transparent;
   }
   @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
     *,
     *::before,
     *::after {
@@ -189,31 +161,24 @@
     color: var(--primary-soft);
   }
   @media (min-width: 1024px) {
-    .richtext.bio,
     .richtext.split {
       display: grid;
       grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
     }
-    .richtext.bio > h2,
-    .richtext.bio > h2 + *,
     .richtext.split > h2,
     .richtext.split > h2 + * {
       margin-top: 4rem;
       padding-top: 1.25rem;
       border-top: 1px solid var(--border);
     }
-    .richtext.bio > h2,
     .richtext.split > h2 {
       margin-bottom: 0;
       border-bottom: 0;
     }
-    .richtext.bio > :not(h2),
     .richtext.split > :not(h2) {
       grid-column: 2;
       padding-left: 4rem;
     }
-    .richtext.bio > :first-child,
-    .richtext.bio > :first-child + *,
     .richtext.split > :first-child,
     .richtext.split > :first-child + * {
       margin-top: 0;

@@ -3,10 +3,9 @@ import { jsonLd } from "../../lib/json-ld";
 import Layout from "../../layouts/Layout.astro";
 import { getEntry, render } from "astro:content";
 import { getImage } from "astro:assets";
-import { getImageTitleFromPath } from "../../lib/show-assets";
 import { SITE_URL } from "../../consts";
 import { getCalendarEvents, normalizeTitle } from "../../lib/events";
-import { optimizeGalleryImages } from "../../lib/gallery-images";
+import { optimizeGalleryImages, showGalleryImages } from "../../lib/gallery-images";
 import ShowGallery from "../../components/custom/ShowGallery.astro";
 import FactStrip from "../../components/custom/FactStrip.astro";
 import InfoSection from "../../components/custom/InfoSection.astro";
@@ -25,44 +24,29 @@ const showEvents = (await getCalendarEvents()).filter(
     normalizeTitle(event.data.name) === normalizeTitle(show.data.title),
 );
 
-const showImages = await optimizeGalleryImages(
-  show.data.galleryImages.map((image, index) => ({
-    src: image,
-    alt: `${show.data.title} - immagine ${index + 1}`,
-    title: show.data.title,
-    subtitle: getImageTitleFromPath(image.src) || `immagine ${index + 1}`,
-    showId: show.id,
-    width: image.width,
-    height: image.height,
-  })),
-);
+const showImages = await optimizeGalleryImages(showGalleryImages(show));
 
-let optimizedMainImage = "";
-let optimizedMainImageSrcSet: string | undefined;
-if (show.data.image) {
-  const optimized = await getImage({
+const mainImage =
+  show.data.image &&
+  (await getImage({
     src: show.data.image,
     width: 1000,
     widths: [640, 1000, 1500],
     format: "webp",
     quality: 80,
-  });
-  optimizedMainImage = optimized.src;
-  optimizedMainImageSrcSet = optimized.srcSet.attribute;
-}
+  }));
 
-const site = new URL(SITE_URL);
 const showSchema = {
   "@context": "https://schema.org",
   "@type": "CreativeWork",
   name: show.data.title,
   description: show.data.description,
-  image: show.data.image ? new URL(show.data.image.src, site).toString() : undefined,
+  image: show.data.image ? new URL(show.data.image.src, SITE_URL).toString() : undefined,
   creator: {
     "@type": "Person",
     name: "Sergio Procopio",
   },
-  url: new URL(`/spettacoli/${show.id}`, site).toString(),
+  url: new URL(`/spettacoli/${show.id}`, SITE_URL).toString(),
 };
 
 const facts = [
@@ -99,10 +83,10 @@ const notes = [
 
     <FactStrip facts={facts} />
 
-    {show.data.image ? (
+    {show.data.image && mainImage ? (
       <ShowGallery
-        mainImageSrc={optimizedMainImage}
-        mainImageSrcSet={optimizedMainImageSrcSet}
+        mainImageSrc={mainImage.src}
+        mainImageSrcSet={mainImage.srcSet.attribute}
         mainImageWidth={show.data.image.width}
         mainImageHeight={show.data.image.height}
         mainImageOriginalSrc={show.data.image.src}

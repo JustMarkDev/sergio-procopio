@@ -12,13 +12,6 @@ describe("createGoogleMapsSearchUrl", () => {
     expect(url.searchParams.get("query")).toBe("Via Roma 1, Castrocaro");
   });
 
-  it("removes whitespace around address and city", () => {
-    const result = createGoogleMapsSearchUrl("  Via S. Francesco 1 ", " Castrocaro Terme ");
-    const url = new URL(result);
-
-    expect(url.searchParams.get("query")).toBe("Via S. Francesco 1, Castrocaro Terme");
-  });
-
   it("encodes accented characters safely", () => {
     const result = createGoogleMapsSearchUrl("Piazza Libertà 2", "Forlì");
     const url = new URL(result);

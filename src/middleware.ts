@@ -1,8 +1,8 @@
+import { shouldServeMarkdown } from "@vercel/agent-readability";
 import { defineMiddleware } from "astro:middleware";
 import {
   addVary,
   documentCacheControl,
-  documentMarkdownDecision,
   isDocumentPath,
   markdownEndpointPath,
   notAcceptableResponse,
@@ -13,11 +13,11 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const { request } = context;
   const pathname = new URL(request.url).pathname;
 
-  if (!isDocumentPath(pathname) || pathname.startsWith("/api/markdown/")) return next();
+  if (!isDocumentPath(pathname)) return next();
 
   if (preferredMediaType(request.headers.get("accept")) === null) return notAcceptableResponse();
 
-  const decision = documentMarkdownDecision(request);
+  const decision = shouldServeMarkdown(request);
   const response = decision.serve
     ? await context.rewrite(new URL(markdownEndpointPath(pathname), request.url))
     : await next();

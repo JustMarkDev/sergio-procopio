@@ -8,8 +8,7 @@ const navLinks = [
 ];
 
 const pathname = Astro.url.pathname;
-const isActive = (href: string) =>
-  href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 ---
 
 <header
@@ -185,12 +184,10 @@ const isActive = (href: string) =>
 </style>
 
 <script>
-  type SiteHeader = HTMLElement & { dataset: { bound?: string; hidden?: string } };
-
   const activeFor = (pathname: string, href: string) =>
-    href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+    pathname === href || pathname.startsWith(`${href}/`);
 
-  function initHeader(header: SiteHeader) {
+  function initHeader(header: HTMLElement) {
     if (header.dataset.bound) return;
     header.dataset.bound = "true";
 
@@ -261,15 +258,11 @@ const isActive = (href: string) =>
     window.addEventListener("gallery-lightbox-change", (event) => {
       const { isOpen } = (event as CustomEvent<{ isOpen: boolean }>).detail;
       header.dataset.hidden = String(isOpen);
-      header.toggleAttribute("inert", isOpen);
-      header.setAttribute("aria-hidden", String(isOpen));
       if (isOpen) setMenu(false);
     });
 
     document.addEventListener("astro:page-load", () => {
       header.dataset.hidden = "false";
-      header.removeAttribute("inert");
-      header.setAttribute("aria-hidden", "false");
       setMenu(false);
       setActive(window.location.pathname);
       updateScroll();
@@ -280,14 +273,11 @@ const isActive = (href: string) =>
   }
 
   const initAll = () => {
-    for (const header of document.querySelectorAll<SiteHeader>("[data-site-header]")) {
+    for (const header of document.querySelectorAll<HTMLElement>("[data-site-header]")) {
       initHeader(header);
     }
   };
 
-  if (!document.documentElement.dataset.siteHeaderReady) {
-    document.documentElement.dataset.siteHeaderReady = "true";
-    initAll();
-    document.addEventListener("astro:page-load", initAll);
-  }
+  initAll();
+  document.addEventListener("astro:page-load", initAll);
 </script>

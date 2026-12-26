@@ -145,9 +145,7 @@ const inputClassName =
 <script>
   import { actions, isInputError } from "astro:actions";
 
-  type ContactRoot = HTMLElement & { dataset: { bound?: string; state?: string } };
-
-  function initContactForm(root: ContactRoot) {
+  function initContactForm(root: HTMLElement) {
     if (root.dataset.bound) return;
     root.dataset.bound = "true";
 
@@ -223,14 +221,11 @@ const inputClassName =
   }
 
   const initAll = () => {
-    for (const root of document.querySelectorAll<ContactRoot>("[data-contact-form]")) {
+    for (const root of document.querySelectorAll<HTMLElement>("[data-contact-form]")) {
       initContactForm(root);
     }
   };
 
-  if (!document.documentElement.dataset.contactFormReady) {
-    document.documentElement.dataset.contactFormReady = "true";
-    initAll();
-    document.addEventListener("astro:page-load", initAll);
-  }
+  initAll();
+  document.addEventListener("astro:page-load", initAll);
 </script>

@@ -32,13 +32,6 @@ export async function getCalendarEvents() {
       ]),
   );
 
-  const showTitles = new Set(shows.map((show) => normalizeTitle(show.data.title)));
-  for (const event of eventi) {
-    if (!showTitles.has(normalizeTitle(event.data.name))) {
-      console.warn(`Evento "${event.id}": nessuno spettacolo intitolato "${event.data.name}".`);
-    }
-  }
-
   const events = [
     ...eventi.map((event) => ({
       kind: "spettacolo" as const,

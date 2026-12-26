@@ -1,11 +1,6 @@
-import {
-  shouldServeMarkdown as detectShouldServeMarkdown,
-  type MinimalRequest,
-} from "@vercel/agent-readability";
+const PRODUCED_MEDIA_TYPES = ["text/html", "text/markdown"] as const;
 
-export const PRODUCED_MEDIA_TYPES = ["text/html", "text/markdown"] as const;
-
-export type ProducedMediaType = (typeof PRODUCED_MEDIA_TYPES)[number];
+type ProducedMediaType = (typeof PRODUCED_MEDIA_TYPES)[number];
 
 const hasFileExtension = (pathname: string) => /\/[^/]*\.[^/]+$/.test(pathname);
 
@@ -18,12 +13,6 @@ export const markdownEndpointPath = (pathname: string) => {
   const normalized = pathname.replace(/^\/+|\/+$/g, "");
   return `/api/markdown/${normalized || "home"}`;
 };
-
-export const documentMarkdownDecision = (request: MinimalRequest) =>
-  detectShouldServeMarkdown(request);
-
-export const shouldServeDocumentMarkdown = (request: MinimalRequest) =>
-  documentMarkdownDecision(request).serve;
 
 const DOCUMENT_CACHE_CONTROL = "public, max-age=0, s-maxage=300, stale-while-revalidate=86400";
 const DATELESS_DOCUMENT_CACHE_CONTROL =
@@ -160,13 +149,7 @@ export const markdownResponse = (body: string, init: ResponseInit = {}): Respons
   headers.set("Content-Type", "text/markdown; charset=utf-8");
   addVary(headers, "Accept", "Accept-Encoding");
 
-  const status = init.status ?? 200;
-  if (
-    (status === 404 || status === 410) &&
-    !/\bnoindex\b/i.test(headers.get("X-Robots-Tag") ?? "")
-  ) {
-    headers.append("X-Robots-Tag", "noindex");
-  }
+  if (init.status === 404) headers.set("X-Robots-Tag", "noindex");
 
   return new Response(`${body.trimEnd()}\n`, {
     ...init,
