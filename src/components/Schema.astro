@@ -1,6 +1,12 @@
 ---
 import { jsonLd } from "../lib/json-ld";
-import { SITE_TITLE, SITE_DESCRIPTION, SITE_URL, SOCIAL_LINKS } from "../consts";
+import {
+  SITE_TITLE,
+  SITE_DESCRIPTION,
+  SITE_URL,
+  ORGANIZATION_PROFILES,
+  PERSON_PROFILES,
+} from "../consts";
 import { CONTACT_NAP } from "../lib/contact-trust";
 
 const contactPoint = {
@@ -24,7 +30,7 @@ const personSchema = {
   jobTitle: "Attore, mimo e regista teatrale",
   email: CONTACT_NAP.email,
   telephone: CONTACT_NAP.telephone,
-  sameAs: [SOCIAL_LINKS.instagram, SOCIAL_LINKS.facebook, SOCIAL_LINKS.youtube],
+  sameAs: PERSON_PROFILES,
 };
 
 const organizationSchema = {
@@ -34,14 +40,14 @@ const organizationSchema = {
   name: CONTACT_NAP.name,
   legalName: CONTACT_NAP.name,
   url: CONTACT_NAP.url,
-  logo: `${SITE_URL}/favicon.svg`,
+  logo: `${SITE_URL}/logo.png`,
   image: `${SITE_URL}/og-image.jpg`,
   description: SITE_DESCRIPTION,
   email: CONTACT_NAP.email,
   telephone: CONTACT_NAP.telephone,
   contactPoint: contactPoint,
   founder: { "@id": `${SITE_URL}/#person` },
-  sameAs: [SOCIAL_LINKS.instagram, SOCIAL_LINKS.facebook, SOCIAL_LINKS.youtube],
+  sameAs: ORGANIZATION_PROFILES,
 };
 
 const websiteSchema = {
