@@ -11,7 +11,6 @@ export const SOCIAL_LINKS = {
   x: "https://x.com/mimoprocopio",
   tiktok: "https://www.tiktok.com/@mimoprocopio",
   youtube: "https://www.youtube.com/@mimoprocopio",
-  github: "https://github.com/JustMarkDev/sergio-procopio",
 };
 export const ORGANIZATION_PROFILES = [
   SOCIAL_LINKS.facebookPage,
